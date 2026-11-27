@@ -147,3 +147,35 @@ Never commit `.env`. Use **different** secrets for staging and production.
 - [ ] Moyasar test payment end-to-end, then switch to live keys
 - [ ] Backups cron running; restore tested once
 - [ ] `https://cms.aljute.sa/robots.txt` disallows crawling (the API must not be indexed; the storefront is)
+
+---
+
+## Storefront (Next.js)
+
+The storefront in `web/` is a separate Node app. Domain: `aljute.sa` (the CMS stays on `cms.aljute.sa`).
+
+**Environment** (`web/.env.production` or the hPanel variables):
+```ini
+CMS_URL=http://127.0.0.1:1337          # server-to-server (same VPS); use https://cms.aljute.sa on separate hosting
+NEXT_PUBLIC_CMS_URL=https://cms.aljute.sa
+NEXT_PUBLIC_SITE_URL=https://aljute.sa
+REVALIDATE_SECRET=<long random string>
+IMAGES_UNOPTIMIZED=false
+```
+`NEXT_PUBLIC_*` values are baked in at build time, so rebuild after changing them.
+
+**VPS:**
+```bash
+cd ~/aljute/web
+npm ci && npm run build          # postbuild prepares .next/standalone
+PORT=3000 pm2 start npm --name aljute-web -- start
+pm2 save
+```
+Nginx: copy `cms/deploy/nginx-web.conf` to `/etc/nginx/sites-available/aljute.sa`, enable it, then run `certbot --nginx -d aljute.sa -d www.aljute.sa`.
+
+**Hostinger Node.js Web App:** root directory `web`, Node 22, build `npm ci && npm run build`, start `npm start`.
+
+**Publish webhook (instant updates):** Strapi admin → Settings → Webhooks → *Create*
+URL `https://aljute.sa/api/revalidate`, header `x-revalidate-secret: <REVALIDATE_SECRET>`, events: Entry create/update/delete/publish/unpublish, Media update.
+
+**CMS settings for the storefront:** `FRONTEND_URL=https://aljute.sa` (payment redirects and sitemap URLs) and `CORS_ORIGINS=https://aljute.sa,https://www.aljute.sa`.

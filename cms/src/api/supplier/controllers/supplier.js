@@ -137,8 +137,9 @@ module.exports = () => ({
     const count = await strapi.documents(FABRIC).count({ filters: { brand: { documentId: brand.documentId } }, status: 'draft' });
     assert(count < 500, 'Fabric limit reached');
     const data = await validateFabric(pick(ctx.request.body?.data ?? ctx.request.body, FABRIC_FIELDS), true);
+    // Always created in the default locale (where the brand lives); translations are added with PUT ?locale=en.
     const created = await strapi.documents(FABRIC).create({
-      locale: localeOf(ctx),
+      locale: 'ar',
       data: { ...data, slug: uniqueSlug(data.code || data.name, 'fabric'), brand: brand.documentId, moderationStatus: 'pending', isFeatured: false },
       populate: fabricPopulate,
     });

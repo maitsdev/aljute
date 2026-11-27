@@ -1,16 +1,16 @@
-// Admin panel customisation: Arabic UI available + Naseej Al Jute brand colours.
+// Admin panel customisation: Arabic UI available + Naseej Al Jute navy & gold brand colours.
 const config = {
   locales: ['ar'],
   theme: {
     light: {
       colors: {
-        primary100: '#FDF3E6',
-        primary200: '#F6D8AE',
-        primary500: '#E8952A',
-        primary600: '#C97B17',
-        primary700: '#A9650F',
-        buttonPrimary500: '#E8952A',
-        buttonPrimary600: '#C97B17',
+        primary100: '#F2F5FA',
+        primary200: '#C9D3E6',
+        primary500: '#1B3765',
+        primary600: '#12284A',
+        primary700: '#0B1B33',
+        buttonPrimary500: '#1B3765',
+        buttonPrimary600: '#0B1B33',
       },
     },
   },

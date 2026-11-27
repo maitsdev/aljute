@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import "@fontsource/tajawal/400.css";
+@import "@fontsource/tajawal/500.css";
+@import "@fontsource/tajawal/700.css";
+@import "@fontsource/tajawal/800.css";
+
+/*
+ * Naseej Al Jute — navy & gold
+ * navy   : authority, tailoring heritage (header, footer, primary buttons)
+ * gold   : premium accents (CTAs on navy, prices, active states, hairlines)
+ * ivory / sand : warm neutral canvas that flatters fabric photography
+ * Contrast: navy-900 on ivory 15.8:1 · gold-500 on navy-900 7.0:1 · gold-700 on ivory 4.8:1
+ */
+@theme {
+  --color-navy-950: #07111f;
+  --color-navy-900: #0b1b33;
+  --color-navy-800: #12284a;
+  --color-navy-700: #1b3765;
+  --color-navy-600: #2a4b80;
+  --color-navy-100: #e6ebf3;
+  --color-gold-700: #8a6a26;
+  --color-gold-600: #a57e2e;
+  --color-gold-500: #c6a355;
+  --color-gold-400: #d8bc77;
+  --color-gold-200: #eedfb8;
+  --color-gold-100: #f7efdc;
+  --color-ivory: #fbf8f2;
+  --color-sand: #f3ecdf;
+  --color-line: #e5dccb;
+  --color-ink: #101826;
+  --color-muted: #5e6677;
+  --color-success: #2f7d55;
+  --color-danger: #b3403a;
+
+  --font-sans: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(11 27 51 / 0.06), 0 8px 24px -12px rgb(11 27 51 / 0.18);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle Islamic eight-point star lattice used on navy bands */
+.bg-pattern {
+  background-color: var(--color-navy-900);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c6a355' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.gold-rule { display: flex; align-items: center; gap: .75rem; color: var(--color-gold-500); }
+.gold-rule::before, .gold-rule::after { content: ""; height: 1px; flex: 1; background: currentColor; opacity: .6; }
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-gold { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-gold-500 text-navy-950 hover:bg-gold-400; }
+  .btn-navy { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-navy-900 text-ivory hover:bg-navy-700; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-navy-900 text-navy-900 hover:bg-navy-900 hover:text-ivory; }
+  .btn-outline-gold { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 border border-gold-500 text-gold-400 hover:bg-gold-500 hover:text-navy-950; }
+  .card { @apply rounded-[var(--radius-card)] bg-white shadow-[var(--shadow-card)]; }
+  .input { @apply w-full rounded-lg border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-gold-500 focus:ring-2 focus:ring-gold-200; }
+  .label { @apply mb-1.5 block text-sm font-medium text-navy-900; }
+  .section-title { @apply text-2xl font-extrabold text-navy-900 sm:text-3xl; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.2em] text-gold-600; }
+  .chip { @apply inline-flex items-center rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-navy-800; }
+  .prose-cms p { @apply mb-4 leading-8 text-ink/85; }
+  .prose-cms h2 { @apply mb-3 mt-8 text-2xl font-extrabold text-navy-900; }
+  .prose-cms h3 { @apply mb-2 mt-6 text-xl font-bold text-navy-900; }
+  .prose-cms ul { @apply mb-4 list-disc ps-6; }
+  .prose-cms ol { @apply mb-4 list-decimal ps-6; }
+  .prose-cms a { @apply text-gold-700 underline; }
+  .prose-cms blockquote { @apply border-s-4 border-gold-500 ps-4 italic text-muted; }
+}

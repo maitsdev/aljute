@@ -9,32 +9,32 @@
   "attributes": {
     "primaryColor": {
       "type": "string",
-      "default": "#0B0B0B",
+      "default": "#0B1B33",
       "regex": "^#[0-9A-Fa-f]{6}$"
     },
     "accentColor": {
       "type": "string",
-      "default": "#E8952A",
+      "default": "#C6A355",
       "regex": "^#[0-9A-Fa-f]{6}$"
     },
     "secondaryAccentColor": {
       "type": "string",
-      "default": "#AE864A",
+      "default": "#A57E2E",
       "regex": "^#[0-9A-Fa-f]{6}$"
     },
     "backgroundColor": {
       "type": "string",
-      "default": "#FFFFFF",
+      "default": "#FBF8F2",
       "regex": "^#[0-9A-Fa-f]{6}$"
     },
     "surfaceColor": {
       "type": "string",
-      "default": "#F7F4EF",
+      "default": "#F3ECDF",
       "regex": "^#[0-9A-Fa-f]{6}$"
     },
     "textColor": {
       "type": "string",
-      "default": "#1A1A1A",
+      "default": "#101826",
       "regex": "^#[0-9A-Fa-f]{6}$"
     },
     "headingFont": {

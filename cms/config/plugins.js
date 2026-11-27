@@ -16,8 +16,10 @@ module.exports = ({ env }) => ({
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',
+      // The Next.js storefront talks to Strapi server-to-server and keeps the tokens in its own
+      // httpOnly cookies, so Strapi returns the refresh token in the response body.
       sessions: {
-        httpOnly: true,
+        httpOnly: false,
       },
       // Extra fields accepted by POST /api/auth/local/register.
       // accountType: customer | supplier | tailor (see src/bootstrap/user-lifecycle.js)

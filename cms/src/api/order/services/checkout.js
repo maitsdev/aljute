@@ -72,7 +72,10 @@ module.exports = ({ strapi }) => ({
         assert(fabric, `items[${index}]: fabric not found`);
         assert(fabric.isAvailable, `items[${index}]: "${fabric.name}" is currently unavailable`);
         const perMeter = toHalalas(fabric.pricePerMeter);
-        const brand = fabric.brand?.documentId || null;
+        // Relations live on the default-locale version; resolve the brand there so sales are always attributed.
+        const brand = fabric.brand?.documentId
+          || (fabric.locale !== 'ar' ? (await findPublished('api::fabric.fabric', fabric.documentId, 'ar', { brand: true }))?.brand?.documentId : null)
+          || null;
 
         if (item.type === 'fabric') {
           assert(fabric.sellByMeter, `items[${index}]: "${fabric.name}" is only sold as a tailored thobe`);

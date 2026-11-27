@@ -71,17 +71,19 @@ The seeded homepage follows a Richy-style flow: hero slider → category mega-ca
 ### Frontend `<head>` checklist
 `<html lang="ar" dir="rtl">` (or `en`/`ltr`) · `<title>` and meta description from `seo` · `<link rel="canonical">` · `<link rel="alternate" hreflang>` for `ar`, `en` and `x-default` · Open Graph and Twitter tags · `robots` meta from `metaRobots`/`preventIndexing` · media `alternativeText` as image `alt` · Next.js ISR or webhooks for freshness.
 
-## Theme (Global → theme), taken from the logo and the Richy reference
+## Theme (Global → theme): navy & gold
 
 | Token | Default | Use |
 |---|---|---|
-| primaryColor | `#0B0B0B` | header/footer background, primary text on light |
-| accentColor | `#E8952A` | logo orange: buttons, prices, highlights |
-| secondaryAccentColor | `#AE864A` | Richy-style muted gold: borders, sale badges, hover |
-| backgroundColor | `#FFFFFF` | page |
-| surfaceColor | `#F7F4EF` | cards, section bands |
-| textColor | `#1A1A1A` | body |
+| primaryColor | `#0B1B33` | navy: header, footer, primary buttons, headings |
+| accentColor | `#C6A355` | gold: CTAs on navy, prices, active states, dividers |
+| secondaryAccentColor | `#A57E2E` | deep gold: gold text on light backgrounds (AA contrast), hover |
+| backgroundColor | `#FBF8F2` | ivory page background |
+| surfaceColor | `#F3ECDF` | sand: cards, section bands |
+| textColor | `#101826` | ink body text |
 | headingFont / bodyFont | `Tajawal` | Arabic and Latin |
+
+The storefront (`web/`) uses the same palette, see `web/src/app/globals.css`.
 
 ## Frontend integration (recommended: Next.js App Router on Hostinger or Vercel)
 - Fetch `global` and `homepage` server-side with ISR (`revalidate: 300`). Add a Strapi webhook (Settings → Webhooks) on publish → `POST /api/revalidate` on the frontend.
