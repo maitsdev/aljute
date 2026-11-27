@@ -1,0 +1,57 @@
+'use strict';
+
+const { requireUser } = require('../../../utils/auth');
+
+const checkout = () => strapi.service('api::order.checkout');
+
+module.exports = () => ({
+  /** Cart totals preview (no order is created). */
+  async quote(ctx) {
+    const svc = checkout();
+    ctx.body = { data: svc.presentQuote(await svc.quote(ctx.request.body)) };
+  },
+
+  /** Create the order and (for online payment) a Moyasar hosted invoice. Redirect the customer to paymentUrl. */
+  async checkout(ctx) {
+    const user = requireUser(ctx);
+    const result = await checkout().checkout(user, ctx.request.body);
+    ctx.status = 201;
+    ctx.body = { data: result };
+  },
+
+  async myOrders(ctx) {
+    const user = requireUser(ctx);
+    const page = Math.max(1, parseInt(ctx.query.page, 10) || 1);
+    const pageSize = Math.min(50, Math.max(1, parseInt(ctx.query.pageSize, 10) || 10));
+    const filters = { customer: { id: user.id } };
+    const [orders, total] = await Promise.all([
+      strapi.documents('api::order.order').findMany({
+        filters, sort: ['createdAt:desc'], start: (page - 1) * pageSize, limit: pageSize,
+        populate: { items: true, shippingAddress: true },
+      }),
+      strapi.documents('api::order.order').count({ filters }),
+    ]);
+    ctx.body = {
+      data: orders.map((o) => checkout().toDTO(o)),
+      meta: { pagination: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) } },
+    };
+  },
+
+  async myOrder(ctx) {
+    const user = requireUser(ctx);
+    const order = await checkout().getOrderForCustomer(user, ctx.params.orderNumber);
+    if (!order) return ctx.notFound('Order not found');
+    ctx.body = { data: order };
+  },
+
+  /** Called by the frontend on the Moyasar success page; re-checks the invoice with Moyasar. */
+  async verifyPayment(ctx) {
+    const user = requireUser(ctx);
+    const order = await strapi.documents('api::order.order').findFirst({
+      filters: { orderNumber: ctx.params.orderNumber, customer: { id: user.id } },
+    });
+    if (!order) return ctx.notFound('Order not found');
+    await checkout().reconcile(order);
+    ctx.body = { data: await checkout().getOrderForCustomer(user, order.orderNumber) };
+  },
+});

@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_sections_category_showcase",
+  "info": {
+    "displayName": "Category Showcase",
+    "icon": "grid",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "categories": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::product-category.product-category"
+    },
+    "layout": {
+      "type": "enumeration",
+      "enum": [
+        "grid",
+        "carousel",
+        "mega-cards"
+      ],
+      "default": "mega-cards"
+    }
+  }
+}

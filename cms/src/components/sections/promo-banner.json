@@ -1,0 +1,42 @@
+{
+  "collectionName": "components_sections_promo_banner",
+  "info": {
+    "displayName": "Promo Banner",
+    "icon": "bell",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "cta": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    },
+    "variant": {
+      "type": "enumeration",
+      "enum": [
+        "dark",
+        "light",
+        "gold"
+      ],
+      "default": "dark"
+    }
+  }
+}

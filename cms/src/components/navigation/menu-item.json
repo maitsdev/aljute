@@ -1,0 +1,31 @@
+{
+  "collectionName": "components_navigation_menu_item",
+  "info": {
+    "displayName": "Menu Item",
+    "icon": "apps",
+    "description": "Top-level header item; children render as a mega-menu"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "url": {
+      "type": "string",
+      "required": true
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "children": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.link"
+    }
+  }
+}

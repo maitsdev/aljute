@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_sections_brand_strip",
+  "info": {
+    "displayName": "Fabric Brand Strip",
+    "icon": "crown",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "brands": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::fabric-brand.fabric-brand"
+    }
+  }
+}

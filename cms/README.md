@@ -1,61 +1,42 @@
-# 🚀 Getting started with Strapi
+# Naseej Al Jute CMS (نسيج الجوت)
 
-Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
+Headless **Strapi 5** CMS and commerce API for Naseej Al Jute, a men's thobe tailor in Madinah Al Munawwarah.
+It covers premium fabrics, modern technology and classical craftsmanship, with an online store and an online thobe designer.
 
-### `develop`
+- **Arabic-first, bilingual** (ar default + en), SEO component on every page, sitemap and redirects API
+- **Three account types:** Customer · Fabric Supplier (brand portal and sales report) · Tailor Shop (Madinah directory and bookings)
+- **Thobe designer:** pick a fabric, then collar / placket / pocket / sleeve / sederi / notes, priced on the server
+- **E-commerce:** server-side pricing with 15% VAT, delivery or pickup, measurement profiles, Moyasar online payment (mada, Visa/MC, Apple Pay), optional cash on delivery
+- **Moderation:** partner brands, fabrics and shops stay drafts until an admin publishes them
 
-Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
-
+## Quick start (local)
+```bash
+cd cms
+cp .env.example .env    # then set real random secrets
+npm install
+npm run develop         # http://localhost:1337/admin
 ```
-npm run develop
-# or
-yarn develop
+The first boot creates the `ar`/`en` locales, the Supplier and Tailor roles, all API permissions, and starter content (services, categories, thobe styles, designer steps, FAQ, pages, homepage, navigation).
+
+## Docs
+- [API reference](docs/API.md)
+- [Content model, SEO structure and frontend mapping](docs/CONTENT-MODEL-AND-SEO.md)
+- [Deploying on Hostinger](docs/DEPLOY-HOSTINGER.md)
+
+## Project layout
 ```
-
-### `start`
-
-Start your Strapi application with autoReload disabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-start)
-
-```
-npm run start
-# or
-yarn start
-```
-
-### `build`
-
-Build your admin panel. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-build)
-
-```
-npm run build
-# or
-yarn build
-```
-
-## ⚙️ Deployment
-
-Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
-
-```
-yarn strapi deploy
+config/                 server, database (sqlite dev / mysql prod), CORS, plugins
+src/api/<type>/         content types (read-only REST) + custom endpoints
+  account/ supplier/ tailor-portal/ customizer/ seo/ payment/   custom APIs
+  order/services/checkout.js                                     pricing, orders, Moyasar reconciliation
+src/components/         shared (seo, link, address…), sections (page builder), order, customization
+src/bootstrap/          locales, roles & permissions, sign-up hook, SEO auto-fill, seed
+src/utils/              money (halalas), validation, routes (URL patterns), Moyasar client
+deploy/                 nginx config, MySQL backup script
+ecosystem.config.js     PM2 for Hostinger VPS
 ```
 
-## 📚 Learn more
-
-- [Resource center](https://strapi.io/resource-center) - Strapi resource center.
-- [Strapi documentation](https://docs.strapi.io) - Official Strapi documentation.
-- [Strapi tutorials](https://strapi.io/tutorials) - List of tutorials made by the core team and the community.
-- [Strapi blog](https://strapi.io/blog) - Official Strapi blog containing articles made by the Strapi team and the community.
-- [Changelog](https://strapi.io/changelog) - Find out about the Strapi product updates, new features and general improvements.
-
-Feel free to check out the [Strapi GitHub repository](https://github.com/strapi/strapi). Your feedback and contributions are welcome!
-
-## ✨ Community
-
-- [Discord](https://discord.strapi.io) - Come chat with the Strapi community including the core team.
-- [Forum](https://forum.strapi.io/) - Place to discuss, ask questions and find answers, show your Strapi project and get feedback or just talk with other Community members.
-- [Awesome Strapi](https://github.com/strapi/awesome-strapi) - A curated list of awesome things related to Strapi.
-
----
-
-<sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>
+## Notes
+- Roles and permissions are declared in `src/bootstrap/permissions.js` and synced on boot (add-only).
+- URL patterns used for the sitemap live in `src/utils/routes.js`. Keep them in sync with the frontend.
+- Seeded prices and option surcharges are placeholders. Set real values in **Store Settings**, **Products** and **Customization Groups**.

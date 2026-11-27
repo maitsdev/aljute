@@ -1,0 +1,40 @@
+{
+  "collectionName": "components_shared_opening_hours",
+  "info": {
+    "displayName": "Opening Hours",
+    "icon": "clock",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "day": {
+      "type": "enumeration",
+      "enum": [
+        "saturday",
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday"
+      ],
+      "required": true
+    },
+    "isClosed": {
+      "type": "boolean",
+      "default": false
+    },
+    "opensAt": {
+      "type": "time"
+    },
+    "closesAt": {
+      "type": "time"
+    },
+    "opensAt2": {
+      "type": "time"
+    },
+    "closesAt2": {
+      "type": "time"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "collectionName": "components_sections_product_carousel",
+  "info": {
+    "displayName": "Product Carousel",
+    "icon": "shirt",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "featured",
+        "latest",
+        "category",
+        "manual"
+      ],
+      "default": "featured"
+    },
+    "category": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::product-category.product-category"
+    },
+    "products": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::product.product"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "max": 24
+    },
+    "viewAll": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}

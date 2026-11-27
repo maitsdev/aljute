@@ -1,0 +1,29 @@
+{
+  "collectionName": "components_shared_contact_info",
+  "info": {
+    "displayName": "Contact Info",
+    "icon": "phone",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "phone": {
+      "type": "string"
+    },
+    "whatsapp": {
+      "type": "string"
+    },
+    "email": {
+      "type": "email"
+    },
+    "address": {
+      "type": "text"
+    },
+    "googleMapsUrl": {
+      "type": "string"
+    },
+    "workingHours": {
+      "type": "string"
+    }
+  }
+}

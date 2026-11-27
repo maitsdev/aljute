@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_product_size_stock",
+  "info": {
+    "displayName": "Size & Stock",
+    "icon": "stack",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "size": {
+      "type": "string",
+      "required": true
+    },
+    "stock": {
+      "type": "integer",
+      "default": 0,
+      "min": 0
+    },
+    "priceDelta": {
+      "type": "decimal",
+      "default": 0
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "collectionName": "components_sections_rich_text",
+  "info": {
+    "displayName": "Rich Text",
+    "icon": "medium",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "body": {
+      "type": "blocks"
+    }
+  }
+}

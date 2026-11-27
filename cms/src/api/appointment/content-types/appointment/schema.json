@@ -1,0 +1,70 @@
+{
+  "kind": "collectionType",
+  "collectionName": "appointments",
+  "info": {
+    "singularName": "appointment",
+    "pluralName": "appointments",
+    "displayName": "Appointment",
+    "description": "Booking for fabric consultation, measurement or fitting"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "appointmentType": {
+      "type": "enumeration",
+      "enum": [
+        "fabric_consultation",
+        "measurement",
+        "fitting",
+        "home_visit"
+      ],
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "phone": {
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "type": "email"
+    },
+    "preferredDate": {
+      "type": "datetime",
+      "required": true
+    },
+    "service": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::service.service"
+    },
+    "tailorShop": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::tailor-shop.tailor-shop"
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "private": true
+    },
+    "appointmentStatus": {
+      "type": "enumeration",
+      "enum": [
+        "requested",
+        "confirmed",
+        "completed",
+        "cancelled"
+      ],
+      "default": "requested"
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

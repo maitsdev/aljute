@@ -1,0 +1,35 @@
+{
+  "collectionName": "components_shared_address",
+  "info": {
+    "displayName": "Address",
+    "icon": "pinMap",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "line1": {
+      "type": "string"
+    },
+    "district": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string",
+      "default": "المدينة المنورة"
+    },
+    "region": {
+      "type": "string",
+      "default": "منطقة المدينة المنورة"
+    },
+    "postalCode": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string",
+      "default": "SA"
+    },
+    "nationalAddressCode": {
+      "type": "string"
+    }
+  }
+}

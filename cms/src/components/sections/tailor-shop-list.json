@@ -1,0 +1,30 @@
+{
+  "collectionName": "components_sections_tailor_shop_list",
+  "info": {
+    "displayName": "Tailor Shop Directory",
+    "icon": "store",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 6
+    },
+    "featuredOnly": {
+      "type": "boolean",
+      "default": false
+    },
+    "viewAll": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}

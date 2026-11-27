@@ -1,0 +1,107 @@
+{
+  "kind": "collectionType",
+  "collectionName": "measurement_profiles",
+  "info": {
+    "singularName": "measurement-profile",
+    "pluralName": "measurement-profiles",
+    "displayName": "Measurement Profile",
+    "description": "Digital measurement profile owned by a customer"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "owner": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "private": true
+    },
+    "unit": {
+      "type": "enumeration",
+      "enum": [
+        "cm",
+        "inch"
+      ],
+      "default": "cm"
+    },
+    "height": {
+      "type": "decimal"
+    },
+    "weight": {
+      "type": "decimal"
+    },
+    "thobeLength": {
+      "type": "decimal"
+    },
+    "shoulderWidth": {
+      "type": "decimal"
+    },
+    "chest": {
+      "type": "decimal"
+    },
+    "waist": {
+      "type": "decimal"
+    },
+    "hips": {
+      "type": "decimal"
+    },
+    "sleeveLength": {
+      "type": "decimal"
+    },
+    "armhole": {
+      "type": "decimal"
+    },
+    "bicep": {
+      "type": "decimal"
+    },
+    "cuff": {
+      "type": "decimal"
+    },
+    "neck": {
+      "type": "decimal"
+    },
+    "frontLength": {
+      "type": "decimal"
+    },
+    "backLength": {
+      "type": "decimal"
+    },
+    "hemWidth": {
+      "type": "decimal"
+    },
+    "fitPreference": {
+      "type": "enumeration",
+      "enum": [
+        "slim",
+        "regular",
+        "relaxed"
+      ],
+      "default": "regular"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "self",
+        "in_store",
+        "home_visit"
+      ],
+      "default": "self"
+    },
+    "measuredAt": {
+      "type": "datetime"
+    },
+    "isDefault": {
+      "type": "boolean",
+      "default": false
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

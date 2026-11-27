@@ -1,0 +1,83 @@
+{
+  "kind": "singleType",
+  "collectionName": "store_settings",
+  "info": {
+    "singularName": "store-setting",
+    "pluralName": "store-settings",
+    "displayName": "Store Settings",
+    "description": "Commerce rules used by the checkout API (prices are in SAR)"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "currency": {
+      "type": "string",
+      "default": "SAR",
+      "required": true
+    },
+    "vatRate": {
+      "type": "decimal",
+      "default": 15,
+      "min": 0,
+      "max": 100
+    },
+    "pricesIncludeVat": {
+      "type": "boolean",
+      "default": true
+    },
+    "deliveryEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "pickupEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "shippingFlatFee": {
+      "type": "decimal",
+      "default": 30,
+      "min": 0
+    },
+    "freeShippingThreshold": {
+      "type": "decimal",
+      "default": 500,
+      "min": 0
+    },
+    "defaultTailoringPrice": {
+      "type": "decimal",
+      "default": 150,
+      "min": 0
+    },
+    "defaultMetersPerThobe": {
+      "type": "decimal",
+      "default": 3.5,
+      "min": 0
+    },
+    "defaultSupplierCommissionRate": {
+      "type": "decimal",
+      "default": 15,
+      "min": 0,
+      "max": 100
+    },
+    "orderNumberPrefix": {
+      "type": "string",
+      "default": "NJ",
+      "required": true
+    },
+    "allowCashOnDelivery": {
+      "type": "boolean",
+      "default": false
+    },
+    "onlinePaymentEnabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "maxItemQuantity": {
+      "type": "integer",
+      "default": 20,
+      "min": 1
+    }
+  }
+}

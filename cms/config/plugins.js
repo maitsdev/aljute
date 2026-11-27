@@ -1,13 +1,4 @@
-const allowedMediaTypes = [
-  'image/*',
-  'video/*',
-  'audio/*',
-  'application/pdf',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.*',
-  'text/plain',
-  'text/csv',
-];
+const allowedMediaTypes = ['image/*', 'video/*', 'application/pdf'];
 
 const deniedTypes = [
   'image/svg+xml',
@@ -21,17 +12,30 @@ const deniedTypes = [
   'application/x-mach-binary',
 ];
 
-module.exports = () => ({
+module.exports = ({ env }) => ({
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',
       sessions: {
         httpOnly: true,
       },
+      // Extra fields accepted by POST /api/auth/local/register.
+      // accountType: customer | supplier | tailor (see src/bootstrap/user-lifecycle.js)
+      register: {
+        allowedFields: ['fullName', 'phone', 'accountType', 'businessName', 'preferredLocale'],
+      },
+      ratelimit: { interval: 60000, max: 10 },
+    },
+  },
+  i18n: {
+    config: {
+      defaultLocale: 'ar',
     },
   },
   upload: {
     config: {
+      sizeLimit: env.int('UPLOAD_SIZE_LIMIT', 10 * 1024 * 1024),
+      breakpoints: { xlarge: 1920, large: 1000, medium: 750, small: 500, xsmall: 64 },
       security: {
         allowedTypes: allowedMediaTypes,
         deniedTypes,

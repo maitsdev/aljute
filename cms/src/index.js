@@ -1,20 +1,21 @@
 'use strict';
 
-module.exports = {
-  /**
-   * An asynchronous register function that runs before
-   * your application is initialized.
-   *
-   * This gives you an opportunity to extend code.
-   */
-  register(/*{ strapi }*/) {},
+const seoDefaults = require('./bootstrap/seo-defaults');
+const userLifecycle = require('./bootstrap/user-lifecycle');
+const ensureLocales = require('./bootstrap/locales');
+const ensurePermissions = require('./bootstrap/permissions');
+const seed = require('./bootstrap/seed');
 
-  /**
-   * An asynchronous bootstrap function that runs before
-   * your application gets started.
-   *
-   * This gives you an opportunity to set up your data model,
-   * run jobs, or perform some special logic.
-   */
-  bootstrap(/*{ strapi }*/) {},
+module.exports = {
+  register({ strapi }) {
+    // Auto-fill missing SEO titles/descriptions on save.
+    seoDefaults(strapi);
+  },
+
+  async bootstrap({ strapi }) {
+    await ensureLocales(strapi);
+    await ensurePermissions(strapi);
+    userLifecycle(strapi);
+    await seed(strapi);
+  },
 };

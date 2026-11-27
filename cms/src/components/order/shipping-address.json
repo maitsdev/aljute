@@ -1,0 +1,41 @@
+{
+  "collectionName": "components_order_shipping_address",
+  "info": {
+    "displayName": "Shipping Address",
+    "icon": "house",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "fullName": {
+      "type": "string",
+      "required": true
+    },
+    "phone": {
+      "type": "string",
+      "required": true
+    },
+    "city": {
+      "type": "string",
+      "required": true
+    },
+    "district": {
+      "type": "string"
+    },
+    "street": {
+      "type": "string"
+    },
+    "buildingNumber": {
+      "type": "string"
+    },
+    "postalCode": {
+      "type": "string"
+    },
+    "nationalAddressCode": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

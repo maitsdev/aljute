@@ -1,12 +1,11 @@
 {
-  "name": "cms",
+  "name": "naseej-aljute-cms",
   "version": "0.1.0",
   "private": true,
-  "description": "A Strapi application",
+  "description": "Headless Strapi CMS & commerce API for Naseej Al Jute (نسيج الجوت) — men's thobe tailoring, Madinah",
   "scripts": {
     "build": "strapi build",
     "console": "strapi console",
-    "deploy": "strapi deploy",
     "dev": "strapi develop",
     "develop": "strapi develop",
     "start": "strapi start",
@@ -16,14 +15,15 @@
   },
   "dependencies": {
     "@strapi/database": "5.64.0",
-    "@strapi/plugin-cloud": "5.64.0",
     "@strapi/plugin-users-permissions": "5.64.0",
     "@strapi/strapi": "5.64.0",
     "better-sqlite3": "12.11.1",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "react-router-dom": "^6.30.3",
-    "styled-components": "^6.0.0"
+    "styled-components": "^6.0.0",
+    "@strapi/utils": "5.64.0",
+    "mysql2": "^3.24.6"
   },
   "devDependencies": {},
   "engines": {

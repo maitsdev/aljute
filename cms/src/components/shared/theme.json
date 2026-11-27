@@ -1,0 +1,49 @@
+{
+  "collectionName": "components_shared_theme",
+  "info": {
+    "displayName": "Theme",
+    "icon": "paint",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "primaryColor": {
+      "type": "string",
+      "default": "#0B0B0B",
+      "regex": "^#[0-9A-Fa-f]{6}$"
+    },
+    "accentColor": {
+      "type": "string",
+      "default": "#E8952A",
+      "regex": "^#[0-9A-Fa-f]{6}$"
+    },
+    "secondaryAccentColor": {
+      "type": "string",
+      "default": "#AE864A",
+      "regex": "^#[0-9A-Fa-f]{6}$"
+    },
+    "backgroundColor": {
+      "type": "string",
+      "default": "#FFFFFF",
+      "regex": "^#[0-9A-Fa-f]{6}$"
+    },
+    "surfaceColor": {
+      "type": "string",
+      "default": "#F7F4EF",
+      "regex": "^#[0-9A-Fa-f]{6}$"
+    },
+    "textColor": {
+      "type": "string",
+      "default": "#1A1A1A",
+      "regex": "^#[0-9A-Fa-f]{6}$"
+    },
+    "headingFont": {
+      "type": "string",
+      "default": "Tajawal"
+    },
+    "bodyFont": {
+      "type": "string",
+      "default": "Tajawal"
+    }
+  }
+}

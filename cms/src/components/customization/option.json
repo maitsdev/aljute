@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_customization_option",
+  "info": {
+    "displayName": "Customization Option",
+    "icon": "check",
+    "description": "A selectable option. \"code\" must match across locales"
+  },
+  "options": {},
+  "attributes": {
+    "code": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "priceDelta": {
+      "type": "decimal",
+      "default": 0
+    },
+    "isDefault": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

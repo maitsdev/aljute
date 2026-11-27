@@ -1,0 +1,35 @@
+{
+  "collectionName": "components_sections_partner_cta",
+  "info": {
+    "displayName": "Partner CTA",
+    "icon": "handHeart",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "supplierCta": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    },
+    "tailorCta": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}

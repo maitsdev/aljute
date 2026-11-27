@@ -1,0 +1,153 @@
+{
+  "kind": "collectionType",
+  "collectionName": "orders",
+  "info": {
+    "singularName": "order",
+    "pluralName": "orders",
+    "displayName": "Order",
+    "description": "Customer order. Created only by the checkout API, prices are computed server-side"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "orderNumber": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "customer": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "private": true
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "customerEmail": {
+      "type": "email"
+    },
+    "customerPhone": {
+      "type": "string"
+    },
+    "orderStatus": {
+      "type": "enumeration",
+      "enum": [
+        "pending_payment",
+        "confirmed",
+        "in_production",
+        "ready",
+        "shipped",
+        "delivered",
+        "completed",
+        "cancelled",
+        "refunded"
+      ],
+      "default": "pending_payment"
+    },
+    "paymentStatus": {
+      "type": "enumeration",
+      "enum": [
+        "unpaid",
+        "pending",
+        "paid",
+        "failed",
+        "refunded"
+      ],
+      "default": "unpaid"
+    },
+    "paymentMethod": {
+      "type": "enumeration",
+      "enum": [
+        "moyasar",
+        "cash_on_delivery"
+      ],
+      "default": "moyasar"
+    },
+    "paymentReference": {
+      "type": "string"
+    },
+    "providerInvoiceId": {
+      "type": "string",
+      "private": true
+    },
+    "paymentUrl": {
+      "type": "string"
+    },
+    "paidAt": {
+      "type": "datetime"
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "order.line-item"
+    },
+    "currency": {
+      "type": "string",
+      "default": "SAR"
+    },
+    "subtotal": {
+      "type": "decimal",
+      "required": true
+    },
+    "shippingFee": {
+      "type": "decimal",
+      "default": 0
+    },
+    "discount": {
+      "type": "decimal",
+      "default": 0
+    },
+    "vatAmount": {
+      "type": "decimal",
+      "default": 0
+    },
+    "total": {
+      "type": "decimal",
+      "required": true
+    },
+    "deliveryMethod": {
+      "type": "enumeration",
+      "enum": [
+        "delivery",
+        "pickup"
+      ],
+      "default": "delivery"
+    },
+    "shippingAddress": {
+      "type": "component",
+      "repeatable": false,
+      "component": "order.shipping-address"
+    },
+    "measurementMethod": {
+      "type": "enumeration",
+      "enum": [
+        "profile",
+        "in_store",
+        "not_required"
+      ],
+      "default": "not_required"
+    },
+    "measurementProfile": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::measurement-profile.measurement-profile"
+    },
+    "measurementSnapshot": {
+      "type": "json"
+    },
+    "customerNotes": {
+      "type": "text"
+    },
+    "adminNotes": {
+      "type": "text",
+      "private": true
+    },
+    "locale": {
+      "type": "string",
+      "default": "ar"
+    }
+  }
+}

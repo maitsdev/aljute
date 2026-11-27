@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_sections_hero_slider",
+  "info": {
+    "displayName": "Hero Slider",
+    "icon": "landscape",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "slides": {
+      "type": "component",
+      "repeatable": true,
+      "component": "sections.slide"
+    },
+    "autoplay": {
+      "type": "boolean",
+      "default": true
+    },
+    "intervalMs": {
+      "type": "integer",
+      "default": 6000
+    }
+  }
+}

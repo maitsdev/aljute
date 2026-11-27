@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_sections_features",
+  "info": {
+    "displayName": "Features Row",
+    "icon": "check",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.feature-item"
+    }
+  }
+}

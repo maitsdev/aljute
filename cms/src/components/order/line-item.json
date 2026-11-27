@@ -1,0 +1,71 @@
+{
+  "collectionName": "components_order_line_item",
+  "info": {
+    "displayName": "Line Item",
+    "icon": "shoppingCart",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "itemType": {
+      "type": "enumeration",
+      "enum": [
+        "product",
+        "custom_thobe",
+        "fabric"
+      ],
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "sku": {
+      "type": "string"
+    },
+    "product": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::product.product"
+    },
+    "fabric": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::fabric.fabric"
+    },
+    "fabricBrand": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::fabric-brand.fabric-brand"
+    },
+    "size": {
+      "type": "string"
+    },
+    "meters": {
+      "type": "decimal"
+    },
+    "quantity": {
+      "type": "integer",
+      "required": true,
+      "min": 1
+    },
+    "unitPrice": {
+      "type": "decimal",
+      "required": true
+    },
+    "fabricAmount": {
+      "type": "decimal",
+      "default": 0
+    },
+    "lineTotal": {
+      "type": "decimal",
+      "required": true
+    },
+    "customization": {
+      "type": "json"
+    },
+    "notes": {
+      "type": "text"
+    }
+  }
+}

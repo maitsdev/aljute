@@ -1,0 +1,36 @@
+{
+  "collectionName": "components_shared_open_graph",
+  "info": {
+    "displayName": "Open Graph",
+    "icon": "earth",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "ogTitle": {
+      "type": "string",
+      "maxLength": 70
+    },
+    "ogDescription": {
+      "type": "text",
+      "maxLength": 200
+    },
+    "ogImage": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "ogType": {
+      "type": "enumeration",
+      "enum": [
+        "website",
+        "article",
+        "product",
+        "profile"
+      ],
+      "default": "website"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "collectionName": "components_sections_fabric_carousel",
+  "info": {
+    "displayName": "Fabric Carousel",
+    "icon": "layer",
+    "description": ""
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string"
+    },
+    "subtitle": {
+      "type": "text"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "featured",
+        "latest",
+        "brand",
+        "manual"
+      ],
+      "default": "featured"
+    },
+    "brand": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::fabric-brand.fabric-brand"
+    },
+    "fabrics": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::fabric.fabric"
+    },
+    "limit": {
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "max": 24
+    },
+    "viewAll": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.link"
+    }
+  }
+}
