@@ -2,3 +2,6 @@
 .env.*
 !.env.example
 !.env.cloud.example
+
+# rendered videos (large; share outside git)
+*.mp4
