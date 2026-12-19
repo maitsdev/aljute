@@ -19,7 +19,9 @@ const CATALOG = [
   ...CATALOG_SINGLES.map((n) => `api::${n}.${n}.find`),
 ];
 
-const PUBLIC = [...CATALOG, 'api::order.order.quote', 'api::appointment.appointment.request', 'api::inquiry.inquiry.submit'];
+const MARKETPLACE = ['shops', 'reviews', 'stats'].map((a) => `api::marketplace.marketplace.${a}`);
+
+const PUBLIC = [...CATALOG, ...MARKETPLACE, 'api::order.order.quote', 'api::appointment.appointment.request', 'api::inquiry.inquiry.submit'];
 
 const CUSTOMER = [
   ...PUBLIC,
@@ -28,6 +30,7 @@ const CUSTOMER = [
   'api::measurement-profile.measurement-profile.create', 'api::measurement-profile.measurement-profile.update',
   'api::measurement-profile.measurement-profile.remove',
   'api::order.order.checkout', 'api::order.order.myOrders', 'api::order.order.myOrder', 'api::order.order.verifyPayment',
+  'api::order.order.confirmReceipt', 'api::order.order.requestAmendment', 'api::order.order.review',
   'api::appointment.appointment.mine',
 ];
 
@@ -39,7 +42,7 @@ const SUPPLIER = [
 
 const TAILOR = [
   ...CUSTOMER, 'plugin::upload.content-api.upload',
-  ...['getShop', 'updateShop', 'listAppointments', 'updateAppointment'].map((a) => `api::tailor-portal.tailor-portal.${a}`),
+  ...['getShop', 'updateShop', 'listAppointments', 'updateAppointment', 'listOrders', 'updateOrder', 'replyReview'].map((a) => `api::tailor-portal.tailor-portal.${a}`),
 ];
 
 const ROLE = 'plugin::users-permissions.role';
@@ -68,7 +71,7 @@ module.exports = async (strapi) => {
   const publicRole = await strapi.db.query(ROLE).findOne({ where: { type: 'public' } });
   const customer = await strapi.db.query(ROLE).findOne({ where: { type: 'authenticated' } });
   const supplier = await ensureRole(strapi, 'supplier', 'Fabric Supplier', 'Fabric brand partner: manages its fabrics and sees its sales');
-  const tailor = await ensureRole(strapi, 'tailor', 'Tailor Shop', 'Tailor shop partner listed in the Madinah tailor directory');
+  const tailor = await ensureRole(strapi, 'tailor', 'Tailor Shop', 'Marketplace tailor shop: listing, orders board, payouts and reviews');
 
   // Partners are customers too: copy the plugin's own auth/user permissions from the authenticated role.
   const authPerms = await strapi.db.query(PERMISSION).findMany({ where: { role: customer.id }, select: ['action'] });

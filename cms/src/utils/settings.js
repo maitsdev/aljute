@@ -15,6 +15,8 @@ const DEFAULTS = {
   allowCashOnDelivery: false,
   onlinePaymentEnabled: true,
   maxItemQuantity: 20,
+  marketplaceCommissionRate: 10,
+  escrowAutoReleaseDays: 7,
 };
 
 /** Store settings single type merged over safe defaults (null fields fall back). */

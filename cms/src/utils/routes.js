@@ -20,7 +20,7 @@ const ROUTES = {
 };
 
 // Static listing pages the frontend renders (included in the sitemap).
-const STATIC_PATHS = ['', '/thobes', '/fabrics', '/brands', '/services', '/tailors-in-madinah', '/blog', '/design-your-thobe', '/faq', '/contact'];
+const STATIC_PATHS = ['', '/thobes', '/fabrics', '/brands', '/services', '/marketplace', '/tailors-in-madinah', '/blog', '/design-your-thobe', '/faq', '/contact'];
 
 const pathFor = (uid, slug, locale) => {
   const build = ROUTES[uid];

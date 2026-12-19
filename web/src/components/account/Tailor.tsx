@@ -7,12 +7,15 @@ import { formatDate } from "@/lib/format";
 import { useSession } from "../useSession";
 import { Guard, AccountHeader, StatusBadge } from "./Shell";
 import Upload, { type UploadedMedia } from "./Upload";
+import ShopOrders from "../marketplace/ShopOrders";
+import { mk } from "@/lib/marketplace";
 
 type Hours = { day: string; isClosed?: boolean; opensAt?: string | null; closesAt?: string | null; opensAt2?: string | null; closesAt2?: string | null };
 type Shop = {
   name: string; slug: string; shortDescription?: string | null; phone?: string | null; whatsapp?: string | null; email?: string | null; website?: string | null; priceRange?: string;
   address?: { line1?: string | null; district?: string | null; city?: string | null } | null; geo?: { latitude?: number | null; longitude?: number | null; googleMapsUrl?: string | null } | null;
   openingHours?: Hours[]; logo?: UploadedMedia | null; coverImage?: UploadedMedia | null; gallery?: UploadedMedia[] | null; moderationStatus: string; reviewNote?: string | null; isLive: boolean;
+  acceptsOnlineOrders?: boolean | null; tailoringPrice?: number | null; leadTimeDays?: number | null; establishedYear?: number | null; payoutIban?: string | null;
 };
 type Appt = { documentId: string; appointmentType: string; appointmentStatus: string; preferredDate: string; name: string; phone: string; notes?: string | null };
 
@@ -22,13 +25,14 @@ const DAY_AR: Record<string, string> = { saturday: "السبت", sunday: "الأ
 export default function Tailor({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const { user, loading } = useSession();
-  const [tab, setTab] = useState("appointments");
+  const m = mk(locale);
+  const [tab, setTab] = useState("orders");
   return (
     <Guard locale={locale} user={user} loading={loading} role="tailor">
       {user && (
         <>
-          <AccountHeader locale={locale} user={user} title={t.tailorPortal} tab={tab} setTab={setTab} tabs={[{ key: "appointments", label: t.appointments }, { key: "shop", label: t.tailor }]} />
-          <div className="container-x py-10">{tab === "appointments" ? <Appointments locale={locale} /> : <ShopForm locale={locale} />}</div>
+          <AccountHeader locale={locale} user={user} title={t.tailorPortal} tab={tab} setTab={setTab} tabs={[{ key: "orders", label: m.orders }, { key: "appointments", label: t.appointments }, { key: "shop", label: t.tailor }]} />
+          <div className="container-x py-10">{tab === "orders" ? <ShopOrders locale={locale} /> : tab === "appointments" ? <Appointments locale={locale} /> : <ShopForm locale={locale} />}</div>
         </>
       )}
     </Guard>
@@ -65,6 +69,7 @@ function Appointments({ locale }: { locale: Locale }) {
 
 function ShopForm({ locale }: { locale: Locale }) {
   const t = getDict(locale);
+  const m = mk(locale);
   const [shop, setShop] = useState<Shop | null>(null);
   const [hours, setHours] = useState<Hours[]>([]);
   const [logo, setLogo] = useState<UploadedMedia[]>([]);
@@ -86,6 +91,8 @@ function ShopForm({ locale }: { locale: Locale }) {
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
       const lat = fd.get("latitude"); const lng = fd.get("longitude");
+      const num = (k: string) => (fd.get(k) === "" || fd.get(k) === null ? null : Number(fd.get(k)));
+      const iban = String(fd.get("payoutIban") || "").trim();
       try {
         await api(`tailor/shop?locale=ar`, { method: "PUT", body: {
           shortDescription: fd.get("shortDescription") || null, phone: fd.get("phone") || null, whatsapp: fd.get("whatsapp") || null, email: fd.get("email") || null,
@@ -93,6 +100,9 @@ function ShopForm({ locale }: { locale: Locale }) {
           address: { line1: fd.get("line1") || null, district: fd.get("district") || null, city: fd.get("city") || null },
           geo: { latitude: lat ? Number(lat) : undefined, longitude: lng ? Number(lng) : undefined, googleMapsUrl: fd.get("googleMapsUrl") || null },
           openingHours: hours.map((h) => ({ day: h.day, isClosed: !!h.isClosed, opensAt: hh(h.opensAt) || undefined, closesAt: hh(h.closesAt) || undefined, opensAt2: hh(h.opensAt2) || undefined, closesAt2: hh(h.closesAt2) || undefined })),
+          acceptsOnlineOrders: fd.get("acceptsOnlineOrders") === "on", tailoringPrice: num("tailoringPrice"), leadTimeDays: num("leadTimeDays"), establishedYear: num("establishedYear"),
+          // The IBAN comes back masked; only send it when the owner typed a new one.
+          ...(iban && iban !== shop.payoutIban ? { payoutIban: iban } : {}),
           logo: logo[0]?.id ?? null, coverImage: cover[0]?.id ?? null, gallery: gallery.map((g) => g.id),
         } });
         setMsg(t.saved);
@@ -103,6 +113,16 @@ function ShopForm({ locale }: { locale: Locale }) {
         <StatusBadge status={shop.moderationStatus} locale={locale} review />{shop.isLive && <><StatusBadge status="live" locale={locale} /><Link href={`/${locale}/tailors-in-madinah/${shop.slug}`} className="text-sm text-gold-700">↗</Link></>}
       </div>
       {shop.reviewNote && <p className="rounded-lg bg-gold-100 p-3 text-sm">{shop.reviewNote}</p>}
+      <fieldset className="rounded-xl border border-gold-200 bg-gold-100/40 p-4">
+        <legend className="px-2 text-sm font-extrabold text-navy-900">{m.marketplaceSettings}</legend>
+        <label className="mb-4 flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="acceptsOnlineOrders" defaultChecked={shop.acceptsOnlineOrders !== false} className="accent-navy-900" />{m.acceptsOrders}</label>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label><span className="label">{m.tailoringPrice}</span><input name="tailoringPrice" type="number" min="0" step="1" dir="ltr" defaultValue={shop.tailoringPrice ?? ""} className="input" /></label>
+          <label><span className="label">{m.leadTimeDays}</span><input name="leadTimeDays" type="number" min="1" max="90" dir="ltr" defaultValue={shop.leadTimeDays ?? 7} className="input" /></label>
+          <label><span className="label">{m.establishedYear}</span><input name="establishedYear" type="number" min="1900" max={new Date().getFullYear()} dir="ltr" defaultValue={shop.establishedYear ?? ""} className="input" /></label>
+          <label><span className="label">{m.payoutIban}</span><input name="payoutIban" dir="ltr" defaultValue={shop.payoutIban || ""} placeholder="SA00 0000 0000 0000 0000 0000" className="input" /><span className="mt-1 block text-[11px] text-muted">{m.ibanHint}</span></label>
+        </div>
+      </fieldset>
       <label className="block"><span className="label">{t.notes}</span><textarea name="shortDescription" maxLength={300} rows={3} defaultValue={shop.shortDescription || ""} className="input" /></label>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <label><span className="label">{t.phone}</span><input name="phone" dir="ltr" defaultValue={shop.phone || ""} className="input" /></label>

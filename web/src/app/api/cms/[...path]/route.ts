@@ -9,11 +9,11 @@ const ALLOW = [
   /^account\/me$/,
   /^measurement-profiles(\/[\w-]+)?$/,
   /^orders\/(quote|checkout|me)$/,
-  /^orders\/me\/[\w-]+(\/verify-payment)?$/,
+  /^orders\/me\/[\w-]+(\/(verify-payment|confirm|amendment|review))?$/,
   /^appointments(\/me)?$/,
   /^inquiries$/,
   /^supplier\/(brand|sales|fabrics(\/[\w-]+(\/availability)?)?)$/,
-  /^tailor\/(shop|appointments(\/[\w-]+)?)$/,
+  /^tailor\/(shop|appointments(\/[\w-]+)?|orders(\/[\w-]+)?|reviews\/[\w-]+\/reply)$/,
   /^upload$/,
 ];
 

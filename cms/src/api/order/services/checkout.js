@@ -10,6 +10,7 @@ const { assert, isNonEmptyString, optionalString, isPhone, isLocale, ValidationE
 const moyasar = require('../../../utils/moyasar');
 
 const ORDER_UID = 'api::order.order';
+const marketplace = () => strapi.service('api::marketplace.marketplace');
 const MAX_ITEMS = 30;
 const MEASUREMENT_FIELDS = [
   'unit', 'height', 'weight', 'thobeLength', 'shoulderWidth', 'chest', 'waist', 'hips', 'sleeveLength', 'armhole',
@@ -28,11 +29,18 @@ module.exports = ({ strapi }) => ({
    *   { type: 'product', product: documentId, quantity, size? }
    *   { type: 'fabric', fabric: documentId, meters, quantity }            (fabric sold by the metre)
    *   { type: 'custom_thobe', fabric: documentId, product?: documentId, options: { collar: 'classic-royal', ... }, quantity, notes? }
+   * body.tailorShop (documentId, optional): marketplace order made by that shop. Its tailoring price replaces the
+   * house price for custom thobes, and the order is routed to the shop's dashboard.
    */
   async quote(body = {}) {
     const settings = await getStoreSettings();
     const locale = isLocale(body.locale) ? body.locale : 'ar';
     const { items } = body;
+    let shop = null;
+    if (body.tailorShop !== undefined && body.tailorShop !== null && body.tailorShop !== '') {
+      shop = await marketplace().orderableShop(body.tailorShop);
+      assert(shop, 'This tailor shop is not taking online orders');
+    }
     assert(Array.isArray(items) && items.length > 0 && items.length <= MAX_ITEMS, `items must contain 1-${MAX_ITEMS} entries`);
 
     let groups;
@@ -101,7 +109,8 @@ module.exports = ({ strapi }) => ({
         const { choices, surcharge } = resolveCustomization(groups, item.options || {});
         const metersPerThobe = Number(fabric.metersPerThobe) || Number(settings.defaultMetersPerThobe);
         const fabricUnit = Math.round(perMeter * metersPerThobe);
-        const tailoring = toHalalas(style ? style.price : fabric.tailoringPrice ?? settings.defaultTailoringPrice);
+        const housePrice = style ? style.price : fabric.tailoringPrice ?? settings.defaultTailoringPrice;
+        const tailoring = toHalalas(shop && shop.tailoringPrice !== null && shop.tailoringPrice !== undefined ? shop.tailoringPrice : housePrice);
         const unit = tailoring + fabricUnit + surcharge;
         lines.push({
           itemType: 'custom_thobe',
@@ -134,8 +143,13 @@ module.exports = ({ strapi }) => ({
     const vat = vatFor(taxable, settings);
     const total = settings.pricesIncludeVat ? taxable : taxable + vat;
 
+    const tailoringTotal = lines.filter((l) => l.itemType === 'custom_thobe')
+      .reduce((sum, l) => sum + (l.unit - l.fabricUnit) * l.quantity, 0);
+
     return {
       locale,
+      shop,
+      tailoringTotal,
       currency: settings.currency,
       deliveryMethod,
       lines,
@@ -153,6 +167,7 @@ module.exports = ({ strapi }) => ({
       requiresMeasurements: q.requiresMeasurements,
       pricesIncludeVat: q.settings.pricesIncludeVat,
       vatRate: Number(q.settings.vatRate),
+      tailorShop: q.shop ? { documentId: q.shop.documentId, name: q.shop.name, slug: q.shop.slug, leadTimeDays: q.shop.leadTimeDays ?? 7 } : null,
       items: q.lines.map((l) => ({
         itemType: l.itemType, title: l.title, product: l.product || null, fabric: l.fabric || null, size: l.size || null,
         meters: l.meters ?? null, quantity: l.quantity, unitPrice: fromHalalas(l.unit), lineTotal: fromHalalas(l.unit * l.quantity),
@@ -227,6 +242,8 @@ module.exports = ({ strapi }) => ({
     }
     assert(optionalString(body.customerNotes, 1000), 'customerNotes is too long');
 
+    // Marketplace split: commission on tailoring and option surcharges; the fabric part is settled with the fabric brand.
+    const split = q.shop ? await marketplace().split(q.shop, q.tailoringTotal) : null;
     const orderNumber = await this.generateOrderNumber(settings.orderNumberPrefix);
     const order = await strapi.documents(ORDER_UID).create({
       data: {
@@ -235,6 +252,14 @@ module.exports = ({ strapi }) => ({
         customerName: user.fullName || shippingAddress?.fullName || user.username,
         customerEmail: user.email,
         customerPhone: user.phone || shippingAddress?.phone || null,
+        ...(q.shop ? {
+          tailorShop: q.shop.documentId,
+          productionStage: 'awaiting_payment',
+          stageHistory: [{ stage: 'awaiting_payment', at: new Date().toISOString(), by: 'customer' }],
+          escrowStatus: 'none',
+          platformFee: fromHalalas(split.platformFee),
+          shopPayout: fromHalalas(split.shopPayout),
+        } : {}),
         orderStatus: paymentMethod === 'cash_on_delivery' ? 'confirmed' : 'pending_payment',
         paymentStatus: 'unpaid',
         paymentMethod,
@@ -262,6 +287,7 @@ module.exports = ({ strapi }) => ({
 
     if (paymentMethod === 'cash_on_delivery') {
       await this.applyStock(order.documentId);
+      await marketplace().onOrderConfirmed(order.documentId);
       return { order: await this.getOrderForCustomer(user, orderNumber), paymentUrl: null };
     }
 
@@ -271,7 +297,7 @@ module.exports = ({ strapi }) => ({
       const invoice = await moyasar.createInvoice({
         amount: q.totals.total,
         currency: q.currency,
-        description: `Naseej Al Jute order ${orderNumber}`,
+        description: `${q.shop ? `${q.shop.name} — ` : ''}order ${orderNumber}`,
         callbackUrl: publicUrl ? `${publicUrl}/api/payments/moyasar/webhook` : undefined,
         successUrl: `${frontend}/${q.locale}/checkout/success?order=${orderNumber}`,
         backUrl: `${frontend}/${q.locale}/checkout/cancelled?order=${orderNumber}`,
@@ -308,7 +334,10 @@ module.exports = ({ strapi }) => ({
         where: { id: order.id, paymentStatus: { $ne: 'paid' } },
         data: { paymentStatus: 'paid', orderStatus: 'confirmed', paidAt: new Date(), paymentReference: payment?.id || invoice.id },
       });
-      if (count > 0) await this.applyStock(order.documentId);
+      if (count > 0) {
+        await this.applyStock(order.documentId);
+        await marketplace().onOrderConfirmed(order.documentId);
+      }
     } else if (invoice.status === 'paid' && !amountOk) {
       strapi.log.error(`[payments] Amount mismatch on ${order.orderNumber}: invoice ${invoice.amount} ${invoice.currency}`);
     } else if (['failed', 'expired', 'canceled', 'cancelled'].includes(invoice.status)) {
@@ -355,9 +384,13 @@ module.exports = ({ strapi }) => ({
   async getOrderForCustomer(user, orderNumber) {
     const order = await strapi.documents(ORDER_UID).findFirst({
       filters: { orderNumber, customer: { id: user.id } },
-      populate: { items: true, shippingAddress: true },
+      populate: { items: true, shippingAddress: true, tailorShop: true },
     });
-    return order ? this.toDTO(order) : null;
+    if (!order) return null;
+    const reviewed = order.tailorShop
+      ? await strapi.db.query('api::review.review').count({ where: { order: { documentId: order.documentId } } })
+      : 0;
+    return { ...this.toDTO(order), reviewed: reviewed > 0 };
   },
 
   /** Strip private / internal fields before returning an order to its customer. */
@@ -386,6 +419,23 @@ module.exports = ({ strapi }) => ({
       measurementMethod: order.measurementMethod,
       measurementSnapshot: order.measurementSnapshot,
       customerNotes: order.customerNotes,
+      ...this.marketplaceDTO(order),
+    };
+  },
+
+  /** Marketplace fields shared by the customer and shop views. */
+  marketplaceDTO(order) {
+    if (!order.tailorShop && !order.productionStage) return { tailorShop: null };
+    return {
+      tailorShop: order.tailorShop ? { documentId: order.tailorShop.documentId, name: order.tailorShop.name, slug: order.tailorShop.slug,
+        phone: order.tailorShop.phone || null, whatsapp: order.tailorShop.whatsapp || null } : null,
+      productionStage: order.productionStage,
+      stageHistory: Array.isArray(order.stageHistory) ? order.stageHistory : [],
+      escrowStatus: order.escrowStatus,
+      deliveredAt: order.deliveredAt,
+      customerConfirmedAt: order.customerConfirmedAt,
+      amendmentStatus: order.amendmentStatus,
+      amendmentNotes: order.amendmentNotes,
     };
   },
 });

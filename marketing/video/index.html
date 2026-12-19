@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="tajawal.css">
+<style>
+:root{--n950:#07111f;--n900:#0b1b33;--n800:#12284a;--n700:#1b3765;--g700:#8a6a26;--g600:#a57e2e;--g500:#c6a355;--g400:#d8bc77;--g200:#eedfb8;--g100:#f7efdc;--iv:#fbf8f2;--sand:#f3ecdf;--line:#e5dccb;--mut:#5e6677}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--n950)}
+body{font-family:Tajawal,sans-serif;color:var(--iv);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+#bg{position:absolute;inset:-200px;background-color:var(--n900);
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23c6a355' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M28 4l7 17 17 7-17 7-7 17-7-17-17-7 17-7z'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");background-size:96px 96px}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+#gl1{width:1100px;height:1100px;background:radial-gradient(circle,rgba(198,163,85,.22),rgba(198,163,85,0) 65%)}
+#gl2{width:900px;height:900px;background:radial-gradient(circle,rgba(42,75,128,.55),rgba(42,75,128,0) 65%)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(7,17,31,0) 45%,rgba(7,17,31,.75) 100%)}
+.scene{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.g{color:var(--g500)}
+.eyebrow{position:absolute;top:190px;left:80px;right:80px;text-align:center;font-weight:800;font-size:34px;letter-spacing:.06em;color:var(--g400)}
+.hl{position:absolute;top:250px;left:60px;right:60px;text-align:center;font-weight:900;font-size:88px;line-height:1.18}
+.w{display:inline-block;white-space:pre}
+/* logo */
+.logo{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.logo .wm{display:flex;gap:18px;font-weight:900}
+.logo .wm .b{position:relative;color:var(--g500)}
+.logo .wm .b i{position:absolute;bottom:-.08em;right:0;height:.07em;width:100%;background:var(--g500);border-radius:4px;transform-origin:right}
+.logo .tag{display:flex;align-items:center;gap:.6em;margin-top:.45em;font-weight:700;color:rgba(251,248,242,.85);width:100%}
+.logo .tag::before,.logo .tag::after{content:"";height:2px;flex:1;background:var(--g500);opacity:.6}
+#toplogo{position:absolute;top:56px;left:0;right:0;text-align:center}
+#toplogo .wm{font-size:58px}#toplogo .tag{font-size:19px}
+/* phone */
+.phone{position:absolute;left:270px;width:540px;height:1100px;border-radius:74px;background:#05080f;padding:14px;box-shadow:0 60px 120px rgba(0,0,0,.55),0 0 0 2px rgba(198,163,85,.35),inset 0 0 0 2px #1d2533;transform-origin:50% 0}
+.screen{position:relative;width:512px;height:1072px;border-radius:60px;overflow:hidden;background:var(--iv)}
+.screen .body{position:absolute;top:0;left:0;width:512px}
+.screen .hdr{position:absolute;top:0;left:0;width:512px;z-index:2}
+.island{position:absolute;top:22px;left:50%;width:150px;height:40px;margin-left:-75px;border-radius:20px;background:#000;z-index:3}
+/* cards */
+.card{position:absolute;background:var(--iv);color:var(--n900);border-radius:36px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.shop{left:80px;right:80px;height:240px;padding:30px 36px}
+.shop .top{display:flex;align-items:center;gap:22px}
+.av{width:78px;height:78px;border-radius:50%;background:var(--n900);color:var(--g500);display:grid;place-items:center;font-weight:900;font-size:36px;flex:none}
+.nm{font-weight:900;font-size:40px}.ct{font-size:26px;color:var(--mut);margin-top:4px}
+.badge{margin-right:auto;background:var(--g500);color:var(--n950);font-weight:800;font-size:24px;padding:8px 18px;border-radius:99px}
+.mets{display:flex;gap:16px;margin-top:22px}
+.met{flex:1;background:var(--sand);border-radius:20px;padding:10px 16px;text-align:center;border:3px solid transparent}
+.met small{display:block;font-size:22px;color:var(--mut)}.met b{font-size:34px;font-weight:900}
+.shop.mine{background:linear-gradient(160deg,#fffaf0,#f7efdc);box-shadow:0 0 0 5px var(--g500),0 30px 70px rgba(0,0,0,.4)}
+.shop.ghost{background:#2a3446;color:#8a93a6;box-shadow:none}
+.shop.ghost .av{background:#3a4558;color:#8a93a6}
+/* fabrics */
+.brand{left:80px;right:80px;top:560px;height:430px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.brand .logoimg{max-width:560px;max-height:190px}
+.brand .bwm{font-weight:900;font-size:110px;letter-spacing:.2em;color:#1d3a6b;margin-right:-.2em}
+.brand .bar{font-weight:800;font-size:54px;color:#1d3a6b;margin-top:6px}
+.brand .note{margin-top:18px;font-size:26px;color:var(--mut)}
+.brand .rib{position:absolute;top:28px;right:28px;background:var(--n900);color:var(--g400);font-weight:800;font-size:26px;padding:10px 22px;border-radius:99px}
+.brand .shine{position:absolute;top:-50%;width:180px;height:200%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:rotate(18deg)}
+.trust{position:absolute;bottom:26px;left:28px;background:#1f7a4d;color:#fff;font-weight:800;font-size:26px;padding:10px 22px;border-radius:99px}
+.sw{width:445px;height:260px;overflow:hidden;padding:0}
+.sw .tex{position:absolute;inset:0 0 86px 0;border-radius:36px 36px 0 0}
+.sw .lab{position:absolute;bottom:0;left:0;right:0;height:86px;display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+.sw .lab b{font-size:32px;font-weight:900}.sw .lab span{font-size:22px;color:var(--mut);background:var(--sand);padding:6px 14px;border-radius:99px}
+/* benefits */
+.ben{left:80px;right:80px;height:200px;display:flex;align-items:center;gap:30px;padding:0 40px}
+.ico{width:120px;height:120px;border-radius:50%;background:var(--n900);display:grid;place-items:center;flex:none}
+.ico svg{width:64px;height:64px;stroke:var(--g500);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ben b{display:block;font-size:52px;font-weight:900}.ben span{font-size:28px;color:var(--mut)}
+/* chips */
+.chip{position:absolute;background:var(--iv);color:var(--n900);font-weight:800;font-size:32px;padding:18px 30px;border-radius:99px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;align-items:center;gap:12px;white-space:nowrap}
+.chip .ok{width:44px;height:44px;border-radius:50%;background:#1f7a4d;color:#fff;display:grid;place-items:center;font-size:28px}
+/* stage track */
+#track{left:60px;right:60px;top:1250px;height:260px;padding:36px 50px}
+#track h4{font-size:30px;font-weight:800;color:var(--mut);margin-bottom:26px}
+.nodes{position:relative;display:flex;justify-content:space-between}
+.rail{position:absolute;top:38px;right:40px;left:40px;height:10px;background:var(--line);border-radius:9px}
+.rail i{position:absolute;top:0;right:0;height:100%;width:0;background:var(--g500);border-radius:9px}
+.node{position:relative;width:86px;text-align:center}
+.node .d{width:86px;height:86px;border-radius:50%;background:#fff;border:6px solid var(--line);display:grid;place-items:center;font-size:36px;font-weight:900;color:var(--line)}
+.node p{font-size:32px;font-weight:900;margin-top:10px;white-space:nowrap;margin-right:-40px;margin-left:-40px}
+/* escrow */
+.en{position:absolute;left:50%;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%)}
+.en .c{border-radius:50%;background:var(--iv);display:grid;place-items:center;box-shadow:0 25px 60px rgba(0,0,0,.45)}
+.en .c svg{stroke:var(--n900);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.en p{margin-top:14px;font-size:36px;font-weight:900}
+.en small{font-size:26px;color:var(--g400);font-weight:700;margin-top:2px;opacity:0}
+#coin{position:absolute;left:505px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3dc9c,#c6a355 55%,#8a6a26);color:var(--n950);font-weight:900;font-size:22px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(198,163,85,.6);opacity:0;z-index:3}
+.dash{position:absolute;left:538px;width:4px;background:repeating-linear-gradient(180deg,rgba(198,163,85,.7) 0 16px,transparent 16px 30px)}
+.lbl{position:absolute;display:flex;flex-direction:column;align-items:flex-start}.lbl p{font-size:40px;font-weight:900}.lbl small{font-size:28px;font-weight:800;color:var(--g400);opacity:0}
+/* review */
+#rev{left:90px;right:90px;top:620px;padding:46px 50px}
+.rh{display:flex;align-items:center;gap:24px}
+.stars{display:flex;gap:10px;margin-top:30px;direction:ltr;justify-content:flex-end}
+.stars svg{width:84px;height:84px}
+#rcom{font-size:42px;font-weight:700;line-height:1.5;margin-top:26px;min-height:130px}
+#rbadge{display:inline-flex;margin-top:24px;background:#e3f3ea;color:#1f7a4d;font-weight:900;font-size:30px;padding:12px 24px;border-radius:99px;gap:10px}
+/* subtitles */
+#sub{position:absolute;left:70px;right:70px;top:1622px;text-align:center}
+#sub span{display:inline-block;background:rgba(7,17,31,.78);border:1.5px solid rgba(198,163,85,.35);color:var(--iv);font-weight:700;font-size:42px;line-height:1.45;padding:14px 34px;border-radius:26px;max-width:940px}
+#sweep{position:absolute;top:-400px;width:420px;height:2800px;background:linear-gradient(90deg,rgba(216,188,119,0),rgba(216,188,119,.28),rgba(255,240,200,.45),rgba(216,188,119,.28),rgba(216,188,119,0));transform:rotate(18deg);mix-blend-mode:screen;pointer-events:none;opacity:0}
+#fade{position:absolute;inset:0;background:var(--n950);opacity:0;pointer-events:none}
+.cta{display:inline-block;background:var(--g500);color:var(--n950);font-weight:900;font-size:50px;padding:30px 80px;border-radius:99px;box-shadow:0 20px 60px rgba(198,163,85,.45)}
+.rchip{position:absolute;background:rgba(251,248,242,.08);border:2px solid rgba(198,163,85,.5);color:var(--iv);font-weight:800;font-size:34px;padding:18px 32px;border-radius:99px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div><div class="glow" id="gl1"></div><div class="glow" id="gl2"></div><div id="vig"></div>
+
+  <div id="toplogo"><div class="logo"><div class="wm"><span>نسيج</span><span class="b">الجوت<i></i></span></div><div class="tag">للخياطة الرجالية</div></div></div>
+
+  <!-- 1 hook -->
+  <section class="scene" id="s1">
+    <div class="eyebrow wr" id="s1e">لأصحاب محلات الخياطة</div>
+    <div class="hl wr" id="s1h">عميلك اليوم<br>يختار من <span class="g">جواله</span></div>
+    <div class="phone" id="p1" style="top:640px"><div class="island"></div><div class="screen"><img class="body" src="full-market.png"><img class="hdr" src="hdr.png"></div></div>
+  </section>
+
+  <!-- 2 compare -->
+  <section class="scene" id="s2">
+    <div class="eyebrow wr" id="s2e">قبل أي زيارة… يقارن</div>
+    <div class="hl wr" id="s2h">قارن · اختر · <span class="g">فصّل</span></div>
+    <div class="card shop" id="c1" style="top:560px"><div class="top"><div class="av">ن</div><div><div class="nm">مشغل النخبة</div><div class="ct">المدينة المنورة · العزيزية</div></div><div class="badge">✓ موثّق</div></div>
+      <div class="mets"><div class="met mp"><small>التفصيل من</small><b>180 ر.س</b></div><div class="met md"><small>مدة التفصيل</small><b>9 أيام</b></div><div class="met mr"><small>التقييم</small><b>★ 4.6</b></div></div></div>
+    <div class="card shop mine" id="c2" style="top:830px"><div class="top"><div class="av">م</div><div><div class="nm">محلك أنت</div><div class="ct">ظاهر لكل عميل يبحث</div></div><div class="badge">الأعلى تقييماً</div></div>
+      <div class="mets"><div class="met mp"><small>التفصيل من</small><b>220 ر.س</b></div><div class="met md"><small>مدة التفصيل</small><b>5 أيام</b></div><div class="met mr"><small>التقييم</small><b>★ 4.9</b></div></div></div>
+    <div class="card shop" id="c3" style="top:1100px"><div class="top"><div class="av">ت</div><div><div class="nm">مشغل التجربة</div><div class="ct">المدينة المنورة · قباء</div></div><div class="badge">✓ موثّق</div></div>
+      <div class="mets"><div class="met mp"><small>التفصيل من</small><b>250 ر.س</b></div><div class="met md"><small>مدة التفصيل</small><b>7 أيام</b></div><div class="met mr"><small>التقييم</small><b>★ 4.8</b></div></div></div>
+    <div class="card shop ghost" id="c4" style="top:1370px;height:200px"><div class="top"><div class="av">؟</div><div><div class="nm">محل غير ظاهر</div><div class="ct">العميل ما يشوفه… ولا يوصله</div></div></div></div>
+  </section>
+
+  <!-- 3 platform + designer -->
+  <section class="scene" id="s3">
+    <div id="s3logo" style="position:absolute;top:760px;left:0;right:0;text-align:center"><div class="logo" style="font-size:150px"><div class="wm"><span>نسيج</span><span class="b">الجوت<i id="s3u"></i></span></div><div class="tag" style="font-size:44px">منصة محلات الخياطة الموثّقة</div></div></div>
+    <div class="eyebrow wr" id="s3e">منصة نسيج الجوت</div>
+    <div class="hl wr" id="s3h">محلات موثّقة<br>في <span class="g">مكان واحد</span></div>
+    <div class="phone" id="p3" style="top:610px"><div class="island"></div><div class="screen"><img class="body" id="p3b" src="full-designer.png"><img class="hdr" src="hdr.png"></div></div>
+    <div class="chip" id="s3c1" style="top:760px;right:40px"><span class="ok">✓</span>يختار محلك</div>
+    <div class="chip" id="s3c2" style="top:1060px;left:40px"><span class="ok">✓</span>يصمّم خطوة بخطوة</div>
+    <div class="chip" id="s3c3" style="top:1360px;right:60px"><span class="ok">🔒</span>دفع آمن · مدى · Apple Pay</div>
+  </section>
+
+  <!-- 4 fabrics -->
+  <section class="scene" id="s4">
+    <div class="eyebrow wr" id="s4e">الفرق الحقيقي يبدأ من القماش</div>
+    <div class="hl wr" id="s4h">أقمشة <span class="g">ماركات معروفة</span></div>
+    <div class="card brand" id="bb">
+      <div class="rib">ماركة معروفة</div>
+      <div id="blogo"></div>
+      <div class="note">العميل يعرف القماش من اسمه</div>
+      <div class="trust" id="btrust">✓ ثقة قبل اللمس</div>
+      <div class="shine" id="bshine"></div>
+    </div>
+    <div class="card sw" id="w1" style="top:1030px;right:80px"><div class="tex" style="background:repeating-linear-gradient(45deg,#fff 0 6px,#eef0f3 6px 12px)"></div><div class="lab"><b>قطن فاخر</b><span>ماركة</span></div></div>
+    <div class="card sw" id="w2" style="top:1030px;left:80px"><div class="tex" style="background:repeating-linear-gradient(135deg,#8d939c 0 5px,#9aa1aa 5px 10px)"></div><div class="lab"><b>صوف شتوي</b><span>ماركة</span></div></div>
+    <div class="card sw" id="w3" style="top:1320px;right:80px"><div class="tex" style="background:repeating-linear-gradient(45deg,#e9dcc3 0 6px,#f2e8d5 6px 12px)"></div><div class="lab"><b>مزيج صيفي</b><span>ماركة</span></div></div>
+    <div class="card sw" id="w4" style="top:1320px;left:80px"><div class="tex" style="background:repeating-linear-gradient(135deg,#1c2c48 0 5px,#243656 5px 10px)"></div><div class="lab"><b>قماش كحلي</b><span>ماركة</span></div></div>
+  </section>
+
+  <!-- 5 benefits -->
+  <section class="scene" id="s5">
+    <div class="eyebrow wr" id="s5e">ماركة معروفة تعني</div>
+    <div class="hl wr" id="s5h">قيمة <span class="g">أعلى</span> لمحلك</div>
+    <div class="card ben" id="b1" style="top:590px"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><b>ثقة أسرع</b><span>يعرف القماش قبل ما يلمسه</span></div></div>
+    <div class="card ben" id="b2" style="top:820px"><div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>قرار شراء أقصر</b><span>تردد أقل… طلب أسرع</span></div></div>
+    <div class="card ben" id="b3" style="top:1050px"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div><div><b>قيمة أعلى للطلب</b><span>العميل يدفع للجودة اللي يعرفها</span></div></div>
+    <div class="card ben" id="b4" style="top:1280px"><div class="ico"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></svg></div><div><b>عميل يرجع لك</b><span>يطلب نفس القماش مرة ثانية</span></div></div>
+  </section>
+
+  <!-- 6 board -->
+  <section class="scene" id="s6">
+    <div class="eyebrow wr" id="s6e">الطلب يوصلك بالمقاسات كاملة</div>
+    <div class="hl wr" id="s6h">كل الطلبات في <span class="g">لوحة واحدة</span></div>
+    <div class="phone" id="p6" style="top:560px"><div class="island"></div><div class="screen"><img class="body" id="p6b" src="full-board.png"><img class="hdr" src="hdr.png"></div></div>
+    <div class="chip" id="s6c1" style="top:700px;right:40px"><span class="ok">📏</span>المقاسات كاملة</div>
+    <div class="card" id="track"><h4>مراحل الطلب</h4>
+      <div class="nodes"><div class="rail"><i id="rail"></i></div>
+        <div class="node" id="n1"><div class="d">✂</div><p>قصّ</p></div>
+        <div class="node" id="n2"><div class="d">١</div><p>خياطة</p></div>
+        <div class="node" id="n3"><div class="d">٢</div><p>تشطيب</p></div>
+        <div class="node" id="n4"><div class="d">✓</div><p>تسليم</p></div>
+      </div></div>
+  </section>
+
+  <!-- 7 escrow -->
+  <section class="scene" id="s7">
+    <div class="eyebrow wr" id="s7e">في الدفع الإلكتروني</div>
+    <div class="hl wr" id="s7h">مبلغك <span class="g">محفوظ</span><br>حتى الاستلام</div>
+    <div class="dash" id="d1" style="top:760px;height:150px"></div>
+    <div class="dash" id="d2" style="top:1180px;height:150px"></div>
+    <div class="en" id="e1" style="top:580px"><div class="c" style="width:170px;height:170px"><svg viewBox="0 0 24 24" width="80" height="80"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div></div>
+    <div class="lbl" id="e1t" style="top:615px;left:655px"><p style="margin:0">العميل</p><small id="e1s" style="color:#7fd3a6">✓ استلم ثوبه</small></div>
+    <div class="en" id="e2" style="top:900px"><div class="c" id="vault" style="width:290px;height:290px;background:var(--n900);box-shadow:0 0 0 6px var(--g500),0 30px 80px rgba(0,0,0,.5)"><svg viewBox="0 0 24 24" width="150" height="150" style="stroke:var(--g500);overflow:visible"><g id="shackle"><path d="M8 11V7a4 4 0 018 0v4"/></g><rect x="5" y="11" width="14" height="10" rx="2"/><circle cx="12" cy="16" r="1.3"/></svg></div></div>
+    <div class="lbl" id="e2t" style="top:985px;left:720px"><p style="margin:0">المنصة</p><small id="e2s">محفوظ</small></div>
+    <div class="en" id="e3" style="top:1330px"><div class="c" style="width:170px;height:170px"><svg viewBox="0 0 24 24" width="80" height="80"><path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg></div></div>
+    <div class="lbl" id="e3t" style="top:1365px;left:655px"><p style="margin:0">محلك</p><small id="e3s" style="color:#7fd3a6">تم التحويل</small></div>
+    <div id="coin">ر.س</div>
+  </section>
+
+  <!-- 8 reviews -->
+  <section class="scene" id="s8">
+    <div class="eyebrow wr" id="s8e">كل تقييم على محلك</div>
+    <div class="hl wr" id="s8h">تقييمات <span class="g">حقيقية</span> فقط</div>
+    <div class="card" id="rev2" style="left:130px;right:130px;top:1250px;height:250px;opacity:.0"></div>
+    <div class="card" id="rev">
+      <div class="rh"><div class="av">أ</div><div><div class="nm">أحمد س.</div><div class="ct">ثوب سعودي · قطن فاخر</div></div></div>
+      <div class="stars" id="stars"></div>
+      <div id="rcom"></div>
+      <div id="rbadge">✓ من عميل أكمل طلبه</div>
+    </div>
+  </section>
+
+  <!-- 9 cta -->
+  <section class="scene" id="s9">
+    <div id="s9logo" style="position:absolute;top:330px;left:0;right:0;text-align:center"><div class="logo" style="font-size:130px"><div class="wm"><span>نسيج</span><span class="b">الجوت<i id="s9u"></i></span></div><div class="tag" style="font-size:40px">للخياطة الرجالية</div></div></div>
+    <div class="hl wr" id="s9h" style="top:690px;font-size:100px">سجّل محلك <span class="g">اليوم</span></div>
+    <div class="wr" id="s9s" style="position:absolute;top:840px;left:0;right:0;text-align:center;font-size:48px;font-weight:700;color:var(--g200)">واعرض أقمشتك المميزة</div>
+    <div class="rchip" id="r1" style="top:1010px;right:110px">ظهور أمام العملاء</div>
+    <div class="rchip" id="r2" style="top:1010px;left:110px">أقمشة ماركات</div>
+    <div class="rchip" id="r3" style="top:1130px;right:180px">لوحة طلبات</div>
+    <div class="rchip" id="r4" style="top:1130px;left:150px">دفع محفوظ</div>
+    <div class="rchip" id="r5" style="top:1250px;left:0;right:0;margin:auto;width:max-content">تقييمات حقيقية</div>
+    <div id="s9b" style="position:absolute;top:1420px;left:0;right:0;text-align:center"><span class="cta">سجّل محلك الآن</span></div>
+  </section>
+
+  <div id="sub"><span id="subt"></span></div>
+  <div id="sweep"></div>
+  <div id="fade"></div>
+</div>
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, d) => cl((t - a) / d);
+const E = {
+  out: p => 1 - Math.pow(1 - p, 3),
+  inOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+  back: p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+};
+const bump = (t, a, b, r = .25) => Math.min(pr(t, a, r), 1 - pr(t, b, r));
+const lerp = (a, b, p) => a + (b - a) * p;
+
+// Bellante: official logo file if supplied, otherwise a plain text wordmark.
+$('blogo').innerHTML = (window.CFG && CFG.bellanteLogo)
+  ? `<img class="logoimg" src="${CFG.bellanteLogo}">`
+  : `<div class="bwm">BELLANTE</div><div class="bar" style="text-align:center">بلانتي</div>`;
+
+// split .wr text into word spans for staggered reveals
+document.querySelectorAll('.wr').forEach(el => {
+  const out = [];
+  el.childNodes.forEach(n => {
+    if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(s => { if (!s) return; if (/^\s+$/.test(s)) out.push(document.createTextNode(s)); else { const w = document.createElement('span'); w.className = 'w'; w.textContent = s; out.push(w); } });
+    else if (n.tagName === 'BR') out.push(n.cloneNode());
+    else { const w = n.cloneNode(true); w.classList.add('w'); out.push(w); }
+  });
+  el.textContent = ''; out.forEach(n => el.appendChild(n));
+});
+function words(id, t, s, step = .08, dur = .55) {
+  $(id).querySelectorAll('.w').forEach((w, i) => {
+    const p = E.out(pr(t, s + i * step, dur));
+    w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 46}px)`; w.style.filter = `blur(${(1 - p) * 8}px)`;
+  });
+}
+function rv(id, t, s, dur = .6, dy = 60, ease = E.out) {
+  const p = ease(pr(t, s, dur)), el = typeof id === 'string' ? $(id) : id;
+  el.style.opacity = cl(p * 1.2); el.style.transform = `translateY(${(1 - p) * dy}px)`; return p;
+}
+function pop(id, t, s, dur = .5) {
+  const p = pr(t, s, dur), el = $(id);
+  el.style.opacity = cl(p * 2.5); el.style.transform = `scale(${p ? E.back(p) * .4 + .6 : .6})`; return p;
+}
+function phone(id, t, s, imgId, scrollCss) {
+  const p = E.out(pr(t, s, 1.0));
+  const el = $(id);
+  el.style.opacity = cl(p * 1.5);
+  el.style.transform = `perspective(1800px) translateY(${(1 - p) * 700}px) rotateX(${(1 - p) * 24}deg) scale(${.9 + .1 * p})`;
+  if (imgId) $(imgId).style.transform = `translateY(${-scrollCss * 512 / 390}px)`;
+}
+
+const SCENES = [['s1', 0, 4.35], ['s2', 4.35, 13.0], ['s3', 13.0, 23.35], ['s4', 23.35, 34.45], ['s5', 34.45, 44.65], ['s6', 44.65, 53.85], ['s7', 53.85, 60.2], ['s8', 60.2, 64.55], ['s9', 64.55, 72.5]];
+const SUBS = [
+  [0.05, 1.45, 'صاحب محل الخياطة…'], [1.6, 4.0, 'عميلك اليوم يختار من جواله.'],
+  [4.2, 6.6, 'قبل ما يزور أي محل،'], [6.6, 10.25, 'يقارن: السعر، ومدة التفصيل، وتقييمات العملاء.'],
+  [10.4, 12.75, 'واللي ما يظهر له… ما يوصله.'],
+  [13.0, 14.5, 'منصة نسيج الجوت'], [14.5, 19.75, 'تجمع محلات الخياطة الموثّقة في مكان واحد. العميل يختار محلك،'],
+  [19.8, 23.3, 'يصمّم ثوبه خطوة بخطوة، ويدفع بأمان.'],
+  [23.5, 26.4, 'والفرق الحقيقي يبدأ من القماش.'], [26.4, 31.9, 'لما تعرض أقمشة ماركات معروفة مثل بلانتي، العميل يعرف القماش من اسمه،'],
+  [31.9, 34.45, 'ويثق في اختياره قبل ما يلمسه.'],
+  [34.6, 37.4, 'ماركة معروفة تعني: ثقة أسرع،'], [37.4, 39.0, 'وقرار شراء أقصر،'], [39.0, 40.9, 'وقيمة أعلى للطلب،'], [40.9, 44.6, 'وعميل يرجع لك يطلب نفس القماش مرة ثانية.'],
+  [44.75, 47.2, 'الطلب يوصلك بالمقاسات كاملة،'], [47.2, 49.7, 'وتتابع مراحله من لوحة واحدة:'], [49.7, 53.8, 'قصّ، ثم خياطة، ثم تشطيب، ثم تسليم.'],
+  [53.95, 55.4, 'وفي الدفع الإلكتروني،'], [55.4, 57.35, 'المبلغ محفوظ في المنصة،'], [57.35, 60.15, 'ويتحوّل لك بعد ما يستلم العميل ثوبه.'],
+  [60.3, 62.25, 'وكل تقييم على محلك…'], [62.25, 64.55, 'من عميل أكمل طلبه فعلاً.'],
+  [64.65, 67.1, 'سجّل محلك اليوم في نسيج الجوت،'], [67.1, 69.1, 'واعرض أقمشتك المميزة…'], [69.1, 71.3, 'وخلّ العميل يجيك.'],
+];
+const BOUND = SCENES.slice(1).map(s => s[1]);
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#e5dccb"/></svg>';
+$('stars').innerHTML = STAR.repeat(5);
+const COMMENT = 'تفصيل ممتاز والمقاس مضبوط من أول مرة، والقماش نفس اللي اخترته.';
+let lastSub = null;
+
+window.render = function (t) {
+  // background drift
+  $('bg').style.transform = `translate(${Math.sin(t / 9) * 40}px, ${(t * 6) % 96}px)`;
+  $('gl1').style.left = `${-300 + Math.sin(t / 7) * 260}px`; $('gl1').style.top = `${-250 + Math.cos(t / 8) * 200}px`;
+  $('gl2').style.left = `${450 + Math.cos(t / 6) * 220}px`; $('gl2').style.top = `${1150 + Math.sin(t / 7) * 260}px`;
+
+  // scenes: crossfade + slide in, scale/blur out
+  for (const [id, s, e] of SCENES) {
+    const el = $(id), pin = E.out(pr(t, s - .05, .8)), pout = E.inOut(pr(t, e - .45, .75));
+    const vis = id === 's1' ? (1 - pout) : pin * (1 - pout);
+    el.style.opacity = vis; el.style.display = vis <= 0.001 ? 'none' : 'block';
+    el.style.transform = `translateY(${(1 - pin) * 90 - pout * 60}px) scale(${1 + pout * .07})`;
+    el.style.filter = pout > 0 ? `blur(${pout * 10}px)` : 'none';
+  }
+  // gold light sweep at every scene change
+  let sw = 0, sx = 0;
+  for (const b of BOUND) { const p = pr(t, b - .55, 1.1); if (p > 0 && p < 1) { sw = Math.sin(p * Math.PI); sx = lerp(1300, -700, E.inOut(p)); } }
+  $('sweep').style.opacity = sw; $('sweep').style.left = `${sx}px`;
+
+  // persistent small logo (hidden when the big logo is on screen)
+  const tl = 1 - bump(t, 12.8, 15.6, .4) - pr(t, 64.2, .4);
+  $('toplogo').style.opacity = cl(tl) * E.out(pr(t, .1, .8));
+
+  // ---- 1
+  words('s1e', t, .15); words('s1h', t, .45, .12);
+  phone('p1', t, .9, null); $('p1').querySelector('.body').style.transform = `translateY(${-E.inOut(pr(t, 2.2, 2.2)) * 260 * 512 / 390}px)`;
+  // ---- 2
+  words('s2e', t, 4.5); words('s2h', t, 4.75, .14);
+  ['c1', 'c2', 'c3'].forEach((c, i) => { const p = E.out(pr(t, 6.4 + i * .22, .7)); const el = $(c); el.style.opacity = cl(p * 1.4); el.style.transform = `translateX(${(1 - p) * (i % 2 ? -1 : 1) * 700}px) rotate(${(1 - p) * (i % 2 ? -4 : 4)}deg)`; });
+  const hi = { mp: bump(t, 7.6, 8.4), md: bump(t, 8.4, 9.25), mr: bump(t, 9.25, 10.6) };
+  document.querySelectorAll('#s2 .met').forEach(m => { const k = ['mp', 'md', 'mr'].find(c => m.classList.contains(c)); const v = hi[k]; m.style.borderColor = `rgba(198,163,85,${v})`; m.style.background = v > 0 ? `rgba(247,239,220,${.4 + v * .6})` : ''; m.style.transform = `scale(${1 + v * .06})`; });
+  const c2 = E.out(pr(t, 10.6, .5)); $('c2').style.transform += ` scale(${1 + c2 * .04})`;
+  const g1 = E.out(pr(t, 10.4, .6)), g2 = E.inOut(pr(t, 11.8, .9));
+  $('c4').style.opacity = g1 * .85 * (1 - g2); $('c4').style.transform = `translateY(${(1 - g1) * 60 + g2 * 160}px) scale(${1 - g2 * .15})`; $('c4').style.filter = `grayscale(1) blur(${g2 * 6}px)`;
+  // ---- 3
+  const lg = E.out(pr(t, 13.05, .8)), lgo = E.inOut(pr(t, 14.9, .6));
+  $('s3logo').style.opacity = lg * (1 - lgo); $('s3logo').style.transform = `scale(${.85 + .15 * lg + lgo * .1})`;
+  $('s3u').style.transform = `scaleX(${E.out(pr(t, 13.5, .8))})`;
+  words('s3e', t, 15.2); words('s3h', t, 15.45, .12);
+  phone('p3', t, 15.6, 'p3b', E.inOut(pr(t, 17.0, 4.0)) * 1000);
+  pop('s3c1', t, 18.4); pop('s3c2', t, 20.0); pop('s3c3', t, 22.1);
+  // ---- 4
+  words('s4e', t, 23.5, .07); words('s4h', t, 24.0, .14);
+  const bp = E.back(pr(t, 24.3, .8)); $('bb').style.opacity = cl(pr(t, 24.3, .4)); $('bb').style.transform = `perspective(1600px) rotateX(${(1 - cl(bp)) * 50}deg) scale(${.8 + .2 * bp})`;
+  $('bshine').style.left = `${lerp(1100, -300, E.inOut(pr(t, 25.0, 1.1)))}px`;
+  const bh = bump(t, 28.6, 31.6, .35);
+  ['w1', 'w2', 'w3', 'w4'].forEach((w, i) => { const p = E.out(pr(t, 25.2 + i * .18, .6)); const el = $(w); el.style.opacity = cl(p * 1.3) * (1 - bh * .45); el.style.transform = `translateY(${(1 - p) * 120}px) scale(${1 - bh * .04})`; });
+  $('bb').style.boxShadow = `0 0 0 ${bh * 8}px #c6a355, 0 0 ${bh * 90}px rgba(198,163,85,${bh * .8}), 0 30px 70px rgba(0,0,0,.35)`;
+  $('bb').style.transform += ` scale(${1 + bh * .035})`;
+  if (bh > 0.01) $('bshine').style.left = `${lerp(1100, -300, E.inOut(pr(t, 28.7, 1.0)))}px`;
+  pop('btrust', t, 32.1);
+  // ---- 5
+  words('s5e', t, 34.6); words('s5h', t, 34.95, .14);
+  [[36.15], [37.5], [39.15], [41.0]].forEach(([s], i) => {
+    const p = E.out(pr(t, s, .65)), el = $('b' + (i + 1));
+    el.style.opacity = cl(p * 1.3); el.style.transform = `translateX(${(1 - p) * -500}px)`;
+    const ic = el.querySelector('.ico'); const q = pr(t, s + .2, .5); ic.style.transform = `scale(${q ? E.back(q) : 0}) rotate(${(1 - q) * -90}deg)`;
+    const hot = bump(t, s, s + 1.4, .3); ic.style.boxShadow = `0 0 0 ${hot * 8}px rgba(198,163,85,.45)`;
+  });
+  // ---- 6
+  words('s6e', t, 44.8, .07); words('s6h', t, 45.1, .12);
+  phone('p6', t, 45.3, 'p6b', E.inOut(pr(t, 47.5, 2)) * 80);
+  pop('s6c1', t, 46.0);
+  const tr = E.out(pr(t, 48.9, .7)); $('track').style.opacity = cl(tr * 1.3); $('track').style.transform = `translateY(${(1 - tr) * 220}px)`;
+  const ST = [50.0, 50.85, 51.75, 52.7];
+  ST.forEach((s, i) => { const p = pr(t, s, .35), d = $('n' + (i + 1)).querySelector('.d');
+    d.style.borderColor = p > 0 ? '#c6a355' : ''; d.style.background = p > .5 ? '#c6a355' : '#fff'; d.style.color = p > .5 ? '#07111f' : '#e5dccb';
+    d.style.transform = `scale(${p > 0 && p < 1 ? 1 + Math.sin(p * Math.PI) * .25 : 1})`; });
+  const rp = cl((t - ST[0]) / (ST[3] - ST[0])); $('rail').style.width = `${E.inOut(rp) * 100}%`;
+  // ---- 7
+  words('s7e', t, 54.0, .07); words('s7h', t, 54.25, .12);
+  pop('e1', t, 54.5); rv('e1t', t, 54.6, .5, 30); pop('e2', t, 54.75); rv('e2t', t, 54.85, .5, 30); pop('e3', t, 55.0); rv('e3t', t, 55.1, .5, 30);
+  $('e1').style.transform = $('e1').style.transform.replace('scale', 'translateX(-50%) scale'); $('e2').style.transform = $('e2').style.transform.replace('scale', 'translateX(-50%) scale'); $('e3').style.transform = $('e3').style.transform.replace('scale', 'translateX(-50%) scale');
+  rv('d1', t, 54.9, .5, 0); rv('d2', t, 55.1, .5, 0);
+  const k1 = E.inOut(pr(t, 55.6, .9)), k2 = E.inOut(pr(t, 58.3, 1.0));
+  let cy = t < 58.3 ? lerp(630, 1010, k1) : lerp(1010, 1380, k2);
+  $('coin').style.top = `${cy}px`; $('coin').style.opacity = cl(pr(t, 55.5, .2)) * (1 - pr(t, 59.3, .3));
+  $('coin').style.transform = `scale(${t > 56.4 && t < 58.3 ? .85 : 1})`;
+  const lock = E.back(pr(t, 56.45, .45)); $('shackle').style.transform = `translateY(${(1 - lock) * -3.2}px)`;
+  const vg = bump(t, 56.45, 58.4, .3); $('vault').style.boxShadow = `0 0 0 6px #c6a355, 0 0 ${30 + vg * 90}px rgba(198,163,85,${.25 + vg * .6}), 0 30px 80px rgba(0,0,0,.5)`;
+  $('e2s').style.opacity = cl(pr(t, 56.5, .3)) * (1 - pr(t, 58.6, .3));
+  $('e1s').style.opacity = cl(pr(t, 57.6, .3)); $('e3s').style.opacity = cl(pr(t, 59.2, .3));
+  // ---- 8
+  words('s8e', t, 60.35, .07); words('s8h', t, 60.6, .12);
+  const rvp = E.out(pr(t, 60.6, .7)); $('rev').style.opacity = cl(rvp * 1.4); $('rev').style.transform = `translateY(${(1 - rvp) * 200}px) rotate(${(1 - rvp) * -3}deg)`;
+  $('stars').querySelectorAll('svg').forEach((s, i) => { const p = pr(t, 61.0 + i * .16, .35); s.style.transform = `scale(${p ? E.back(p) : .3})`; s.querySelector('path').setAttribute('fill', p > .3 ? '#c6a355' : '#e5dccb'); });
+  const n = Math.round(cl((t - 61.4) / 1.6) * COMMENT.length); $('rcom').textContent = COMMENT.slice(0, n);
+  pop('rbadge', t, 62.4);
+  // ---- 9
+  const l9 = E.out(pr(t, 64.7, .9)); $('s9logo').style.opacity = l9; $('s9logo').style.transform = `scale(${.8 + .2 * l9})`;
+  $('s9u').style.transform = `scaleX(${E.out(pr(t, 65.2, .8))})`;
+  words('s9h', t, 65.0, .14); words('s9s', t, 67.2, .1);
+  ['r1', 'r2', 'r3', 'r4', 'r5'].forEach((r, i) => pop(r, t, 65.7 + i * .22));
+  const cb = pr(t, 69.2, .6); $('s9b').style.opacity = cl(cb * 2); $('s9b').style.transform = `scale(${(cb ? E.back(cb) * .3 + .7 : .7) * (1 + Math.max(0, Math.sin((t - 69.8) * 4)) * .04 * (t > 69.8))})`;
+  $('fade').style.opacity = E.inOut(pr(t, 71.6, .9));
+
+  // subtitles
+  const cur = SUBS.find(([a, b]) => t >= a && t < b);
+  const txt = cur ? cur[2] : ''; if (txt !== lastSub) { $('subt').textContent = txt; lastSub = txt; }
+  const sp = cur ? Math.min(pr(t, cur[0], .15), 1 - pr(t, cur[1] - .12, .12)) : 0;
+  $('subt').style.opacity = sp; $('subt').style.display = txt ? 'inline-block' : 'none';
+  $('sub').style.transform = `translateY(${(1 - sp) * 12}px)`;
+};
+window.render(0);
+</script>
+</body>
+</html>

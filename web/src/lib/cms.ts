@@ -66,3 +66,8 @@ export async function bySlug<T>(path: string, slug: string, locale: Locale, popu
   const list = await cms<T[]>(path, { locale, filters: { slug: { $eq: slug } }, populate, pagination: { limit: 1 } });
   return list?.[0] ?? null;
 }
+
+/** Same, falling back to the default (Arabic) entry when this locale has no translation yet. */
+export async function bySlugOrDefault<T>(path: string, slug: string, locale: Locale, populate: unknown = "*"): Promise<T | null> {
+  return (await bySlug<T>(path, slug, locale, populate)) ?? (locale === "ar" ? null : bySlug<T>(path, slug, "ar", populate));
+}

@@ -42,7 +42,7 @@ export function AccountHeader({ locale, user, title, tabs, tab, setTab }: { loca
 
 export function StatusBadge({ status, locale, review = false }: { status: string; locale: Locale; review?: boolean }) {
   const t = getDict(locale) as Record<string, string>;
-  const color = /paid|approved|confirmed|completed|delivered|live/.test(status) ? "bg-success/10 text-success" : /fail|reject|cancel|suspend/.test(status) ? "bg-danger/10 text-danger" : "bg-gold-100 text-gold-700";
+  const color = /^(paid|approved|confirmed|completed|delivered|live)$/.test(status) ? "bg-success/10 text-success" : /fail|reject|cancel|suspend/.test(status) ? "bg-danger/10 text-danger" : "bg-gold-100 text-gold-700";
   // "pending" means "awaiting review" for partner content, "processing" for payments.
   const label = (status === "pending" && review ? t.pendingReview : t[status]) || status.replace(/_/g, " ");
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${color}`}>{label}</span>;

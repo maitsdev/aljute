@@ -6,7 +6,7 @@ import { useCart, toApiItems } from "../CartProvider";
 import { useSession } from "../useSession";
 import { api } from "@/lib/client-api";
 import { getDict, type Locale } from "@/lib/i18n";
-import { useQuote, Totals } from "./Cart";
+import { useQuote, Totals, ShopBox } from "./Cart";
 import type { StoreSettings } from "@/lib/types";
 
 type Profile = { documentId: string; label: string; isDefault: boolean };
@@ -14,7 +14,7 @@ type Profile = { documentId: string; label: string; isDefault: boolean };
 export default function Checkout({ locale, settings }: { locale: Locale; settings: StoreSettings | null }) {
   const t = getDict(locale);
   const router = useRouter();
-  const { lines, ready, clear } = useCart();
+  const { lines, ready, clear, shop } = useCart();
   const { user, loading } = useSession();
   const [delivery, setDelivery] = useState<"delivery" | "pickup">(settings?.deliveryEnabled === false ? "pickup" : "delivery");
   const { quote, error: quoteError } = useQuote(delivery, locale);
@@ -56,7 +56,7 @@ export default function Checkout({ locale, settings }: { locale: Locale; setting
     try {
       const res = await api<{ data: { order: { orderNumber: string }; paymentUrl: string | null } }>("orders/checkout", {
         body: {
-          items: toApiItems(lines), deliveryMethod: delivery, locale, paymentMethod: payment, customerNotes: notes || undefined,
+          items: toApiItems(lines), deliveryMethod: delivery, locale, tailorShop: shop?.documentId, paymentMethod: payment, customerNotes: notes || undefined,
           ...(quote?.requiresMeasurements && { measurementMethod: method, ...(method === "profile" && { measurementProfile: profile }) }),
           ...(delivery === "delivery" && { shippingAddress: addr }),
         },
@@ -119,6 +119,7 @@ export default function Checkout({ locale, settings }: { locale: Locale; setting
         </Fieldset>
       </div>
       <aside className="card h-fit space-y-5 p-6 lg:sticky lg:top-32">
+        <ShopBox locale={locale} />
         {quoteError ? <p className="text-sm text-danger">{quoteError}</p> : <Totals quote={quote} locale={locale} />}
         {error && <p role="alert" className="rounded-lg bg-danger/10 p-3 text-sm text-danger">{error}</p>}
         <button className="btn-gold w-full" disabled={busy || !quote}>{busy ? "…" : t.placeOrder}</button>
