@@ -82,7 +82,7 @@ export default function Designer({ locale, config, fabrics, initialFabric, initi
   const tabs = [t.overview, ...steps.map((s) => s.title)];
 
   return (
-    <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* Preview */}
       <aside className="lg:sticky lg:top-32 lg:self-start">
         <div className="relative overflow-hidden rounded-2xl bg-pattern p-6">
