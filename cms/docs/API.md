@@ -64,14 +64,17 @@ Cart items:
 
 | Endpoint | Body |
 |---|---|
-| `POST /orders/quote` (public) | `{ items, deliveryMethod: 'delivery'\|'pickup', locale }` → server-priced totals |
-| `POST /orders/checkout` | `{ items, deliveryMethod, shippingAddress?, measurementMethod: 'profile'\|'in_store', measurementProfile?, paymentMethod: 'moyasar'\|'cash_on_delivery', customerNotes?, locale }` → `{ order, paymentUrl }` |
+| `POST /orders/quote` (public) | `{ items, deliveryMethod: 'delivery'\|'pickup', locale, tailorShop? }` → server-priced totals (+ `tailorShop` summary) |
+| `POST /orders/checkout` | `{ items, deliveryMethod, shippingAddress?, measurementMethod: 'profile'\|'in_store', measurementProfile?, paymentMethod: 'moyasar'\|'cash_on_delivery', customerNotes?, locale, tailorShop? }` → `{ order, paymentUrl }` |
 | `GET /orders/me?page=1&pageSize=10` | customer's orders |
 | `GET /orders/me/:orderNumber` | one order |
 | `POST /orders/me/:orderNumber/verify-payment` | call on the Moyasar success page |
+| `POST /orders/me/:orderNumber/confirm` | marketplace: customer confirms receipt → order `completed`, escrow `released` |
+| `POST /orders/me/:orderNumber/amendment` | marketplace: `{ notes }` fit-guarantee alteration → back to `accepted`, escrow `disputed` |
+| `POST /orders/me/:orderNumber/review` | marketplace, completed orders only, once: `{ rating: 1-5, fitRating?: 1-5, comment? }` |
 
 Pricing (all server-side, SAR, VAT-inclusive by default):
-`custom_thobe` = tailoring fee (style price → fabric.tailoringPrice → store default) + fabric.pricePerMeter × metersPerThobe + option surcharges.
+`custom_thobe` = tailoring fee (chosen shop's tailoringPrice → style price → fabric.tailoringPrice → store default) + fabric.pricePerMeter × metersPerThobe + option surcharges.
 Shipping is free at or above the threshold, and pickup is free. VAT is 15%, taken from Store Settings.
 
 ### Bookings
@@ -80,6 +83,19 @@ Shipping is free at or above the threshold, and pickup is free. VAT is 15%, take
 
 ### Contact / partnership
 `POST /inquiries`: `{ inquiryType, name, email|phone, message, company?, subject? }`. Leave the hidden `website` field empty; it is a honeypot.
+
+### Marketplace (public)
+| Endpoint | Notes |
+|---|---|
+| `GET /marketplace/shops?locale=&q=&city=&specialty=&verified=true&minRating=&maxPrice=&sort=rating\|reviews\|price_asc\|price_desc\|fastest\|newest&page=&pageSize=` | shop cards: tailoringPrice, leadTimeDays, rating, reviewCount, completedOrders, isVerified… |
+| `GET /marketplace/shops/:slug/reviews` | visible verified reviews (author shown as first name + initial) |
+| `GET /marketplace/stats` | shops, verified shops, cities, completed orders |
+
+**Marketplace order lifecycle** (`productionStage`): `awaiting_payment` → `awaiting_shop` (paid, or COD confirmed; escrow `held` for online payment) →
+`accepted` → `cutting` → `sewing` → `finishing` → `quality_check` → `ready` → `out_for_delivery` (delivery only) → `delivered` → `completed`.
+Every change is appended to `stageHistory`. The shop moves stages forward (it may skip some). The customer closes the order with `confirm`, or the hourly
+cron does it `escrowAutoReleaseDays` after delivery. Commission (`marketplaceCommissionRate`, or the shop's private `commissionRate`) applies
+to the tailoring and option part. The result is stored on the order as `platformFee` and `shopPayout`.
 
 ## 5. Fabric supplier portal (role: supplier)
 
@@ -97,7 +113,10 @@ Shipping is free at or above the threshold, and pickup is free. VAT is 15%, take
 
 | Endpoint | Notes |
 |---|---|
-| `GET /tailor/shop` / `PUT /tailor/shop` | shortDescription, description, logo, coverImage, gallery[], address, geo, phone, whatsapp, email, website, socialLinks[], openingHours[], specialties[], priceRange. Edits → re-review |
+| `GET /tailor/shop` / `PUT /tailor/shop` | shortDescription, description, logo, coverImage, gallery[], address, geo, phone, whatsapp, email, website, socialLinks[], openingHours[], specialties[], priceRange, acceptsOnlineOrders, tailoringPrice, leadTimeDays, establishedYear, payoutIban (SA IBAN, returned masked). Edits → re-review |
+| `GET /tailor/orders?stage=open\|<stage>` | marketplace orders for this shop + `meta.payouts` (held, released, cashOnDelivery, open/completed counts) |
+| `PATCH /tailor/orders/:orderNumber` | `{ stage, note? }`, forward only (rework allowed while an alteration is open) |
+| `PUT /tailor/reviews/:documentId/reply` | `{ reply }` public answer under a review |
 | `GET /tailor/appointments` | bookings made for this shop |
 | `PATCH /tailor/appointments/:documentId` | `{ appointmentStatus: 'confirmed'\|'completed'\|'cancelled' }` |
 

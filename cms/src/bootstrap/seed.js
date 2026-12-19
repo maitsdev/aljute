@@ -238,6 +238,7 @@ module.exports = async (strapi) => {
       ] },
       { label: t('صمم ثوبك', 'Design your thobe'), url: L('/design-your-thobe') },
       { label: t('خدماتنا', 'Services'), url: L('/services') },
+      { label: t('سوق الخياطين', 'Tailor marketplace'), url: L('/marketplace') },
       { label: t('خياطين المدينة', 'Madinah tailors'), url: L('/tailors-in-madinah') },
       { label: t('المدونة', 'Journal'), url: L('/blog') },
     ];

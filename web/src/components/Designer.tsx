@@ -8,7 +8,8 @@ import type { CustomizerConfig, DesignerStep } from "@/lib/types";
 import { getDict, type Locale } from "@/lib/i18n";
 import { formatPrice } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
-import { useCart } from "./CartProvider";
+import { useCart, type CartShop } from "./CartProvider";
+import { mk } from "@/lib/marketplace";
 import ThobeArt from "./ThobeArt";
 import { IconCheck } from "./Icons";
 
@@ -16,10 +17,14 @@ export type DesignerFabric = { documentId: string; slug: string; name: string; c
 
 const FOCUS: Record<string, "collar" | "placket" | "pocket" | "sleeve" | "sederi" | undefined> = { collar: "collar", placket: "placket", pocket: "pocket", sleeve: "sleeve", sederi: "sederi" };
 
-export default function Designer({ locale, config, fabrics, initialFabric, initialStyle }: { locale: Locale; config: CustomizerConfig; fabrics: DesignerFabric[]; initialFabric: string | null; initialStyle: string | null }) {
+export default function Designer({ locale, config, fabrics, initialFabric, initialStyle, shop: shopProp = null }: { locale: Locale; config: CustomizerConfig; fabrics: DesignerFabric[]; initialFabric: string | null; initialStyle: string | null; shop?: CartShop | null }) {
   const t = getDict(locale);
+  const m = mk(locale);
   const router = useRouter();
-  const { add } = useCart();
+  const { add, shop: cartShop, setShop, lines } = useCart();
+  // A shop in the URL wins; otherwise keep the shop already chosen for the cart.
+  const shop = shopProp || cartShop;
+  const switching = Boolean(shopProp && cartShop && cartShop.documentId !== shopProp.documentId && lines.length);
   const steps = config.steps;
   const [stepIndex, setStepIndex] = useState(0); // 0 = overview
   const [fabricId, setFabricId] = useState(initialFabric);
@@ -41,18 +46,18 @@ export default function Designer({ locale, config, fabrics, initialFabric, initi
   const style = config.styles.find((s) => s.documentId === styleId) || null;
 
   const price = useMemo(() => {
-    const tailoring = style ? style.tailoringFee : config.pricing.tailoringFee;
+    const tailoring = shop ? shop.tailoringPrice : style ? style.tailoringFee : config.pricing.tailoringFee;
     const fabricCost = fabric ? Math.round(fabric.pricePerMeter * (fabric.metersPerThobe || config.pricing.metersPerThobe) * 100) / 100 : 0;
     const extras = steps.reduce((sum, s) => sum + (s.options.find((o) => o.code === choices[s.key])?.priceDelta || 0), 0);
     return { tailoring, fabricCost, extras, unit: tailoring + fabricCost + extras };
-  }, [style, fabric, steps, choices, config.pricing]);
+  }, [style, fabric, steps, choices, config.pricing, shop]);
 
   const totalSteps = steps.length + 1;
   const current: DesignerStep | null = stepIndex > 0 ? steps[stepIndex - 1] : null;
 
   const pickFabric = (f: DesignerFabric) => {
     setFabricId(f.documentId);
-    const q = new URLSearchParams({ fabric: f.slug, ...(style && { style: style.slug }) });
+    const q = new URLSearchParams({ fabric: f.slug, ...(style && { style: style.slug }), ...(shopProp && { shop: shopProp.slug }) });
     router.replace(`/${locale}/design-your-thobe?${q}`, { scroll: false });
   };
 
@@ -66,6 +71,7 @@ export default function Designer({ locale, config, fabrics, initialFabric, initi
       options[s.key] = v;
       details.push(s.selectionType === "text" ? `${s.title}: ${v}` : `${s.title}: ${s.options.find((o) => o.code === v)?.label}`);
     }
+    if (shopProp) setShop(shopProp);
     add({
       type: "custom_thobe", product: style.documentId, fabric: fabric.documentId, options, quantity: qty,
       display: { title: `${style.name} — ${fabric.name}`, colorHex: fabric.colorHex, image: fabric.image, unitPrice: price.unit, details, href: `/${locale}/design-your-thobe?fabric=${fabric.slug}&style=${style.slug}`, designer: { ...choices } },
@@ -88,6 +94,13 @@ export default function Designer({ locale, config, fabrics, initialFabric, initi
           </div>
         </div>
         <div className="card mt-4 space-y-2 p-5 text-sm">
+          {shop && (
+            <div className="-mx-5 -mt-5 mb-3 rounded-t-2xl border-b border-gold-200 bg-gold-100/60 px-5 py-3">
+              <p className="text-xs text-muted">{m.madeBy}</p>
+              <p className="font-extrabold text-navy-900"><bdi>{shop.name}</bdi> <span className="text-xs font-normal text-muted">· {shop.leadTimeDays} {m.days}</span></p>
+              {switching && <p className="mt-1 text-xs text-gold-700">{m.shopSwitched}</p>}
+            </div>
+          )}
           <Row k={t.tailoringFee} v={formatPrice(price.tailoring, locale)} />
           <Row k={t.fabricCost} v={fabric ? formatPrice(price.fabricCost, locale) : "—"} />
           {price.extras > 0 && <Row k={t.options} v={`+ ${formatPrice(price.extras, locale)}`} />}
@@ -122,7 +135,7 @@ export default function Designer({ locale, config, fabrics, initialFabric, initi
                 <h2 className="mb-3 font-extrabold text-navy-900">{t.chooseStyle}</h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {config.styles.map((s) => (
-                    <Choice key={s.documentId} selected={s.documentId === styleId} onClick={() => setStyleId(s.documentId)} label={s.name} sub={formatPrice(s.tailoringFee, locale)}>
+                    <Choice key={s.documentId} selected={s.documentId === styleId} onClick={() => setStyleId(s.documentId)} label={s.name} sub={formatPrice(shop ? shop.tailoringPrice : s.tailoringFee, locale)}>
                       {s.image ? <Image src={mediaUrl(s.image, "small")!} alt="" fill sizes="160px" className="object-cover" /> : <ThobeArt color={fabric?.colorHex} className="mx-auto h-full" />}
                     </Choice>
                   ))}

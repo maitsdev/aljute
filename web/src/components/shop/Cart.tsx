@@ -7,19 +7,21 @@ import { api } from "@/lib/client-api";
 import { getDict, type Locale } from "@/lib/i18n";
 import { formatPrice } from "@/lib/format";
 import ThobeArt from "../ThobeArt";
+import { mk } from "@/lib/marketplace";
 
-export type Quote = { items: { title: string; unitPrice: number; lineTotal: number }[]; subtotal: number; shippingFee: number; vatAmount: number; total: number; currency: string; requiresMeasurements: boolean };
+export type Quote = { items: { title: string; unitPrice: number; lineTotal: number }[]; subtotal: number; shippingFee: number; vatAmount: number; total: number; currency: string; requiresMeasurements: boolean;
+  tailorShop?: { documentId: string; name: string; slug: string; leadTimeDays: number } | null };
 
 export function useQuote(deliveryMethod: "delivery" | "pickup", locale: Locale) {
-  const { lines, ready } = useCart();
+  const { lines, ready, shop } = useCart();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const key = JSON.stringify(toApiItems(lines)) + deliveryMethod;
+  const key = JSON.stringify(toApiItems(lines)) + deliveryMethod + (shop?.documentId || "");
   useEffect(() => {
     if (!ready) return;
     if (!lines.length) { setQuote(null); return; } // eslint-disable-line react-hooks/set-state-in-effect
     let cancelled = false;
-    api<{ data: Quote }>("orders/quote", { body: { items: toApiItems(lines), deliveryMethod, locale } })
+    api<{ data: Quote }>("orders/quote", { body: { items: toApiItems(lines), deliveryMethod, locale, tailorShop: shop?.documentId } })
       .then((r) => { if (!cancelled) { setQuote(r.data); setError(null); } })
       .catch((e) => { if (!cancelled) setError(e.message); });
     return () => { cancelled = true; };
@@ -37,6 +39,33 @@ export function Totals({ quote, locale }: { quote: Quote | null; locale: Locale 
       <div className="flex justify-between text-xs"><dt className="text-muted">{t.vat}</dt><dd>{formatPrice(quote.vatAmount, locale)}</dd></div>
       <div className="flex items-baseline justify-between border-t border-line pt-3"><dt className="font-extrabold text-navy-900">{t.total}</dt><dd className="text-2xl font-extrabold text-gold-700">{formatPrice(quote.total, locale)}</dd></div>
     </dl>
+  );
+}
+
+/** Which marketplace shop makes this order, with a way to change it. */
+export function ShopBox({ locale }: { locale: Locale }) {
+  const m = mk(locale);
+  const { shop, setShop, lines } = useCart();
+  if (!lines.some((l) => l.type === "custom_thobe")) return null;
+  return (
+    <div className="rounded-xl border border-gold-200 bg-gold-100/50 p-4 text-sm">
+      {shop ? (
+        <>
+          <p className="text-xs text-muted">{m.madeBy}</p>
+          <p className="font-extrabold text-navy-900"><Link href={`/${locale}/tailors-in-madinah/${shop.slug}`}>{shop.name}</Link></p>
+          <p className="text-xs text-muted">{m.leadTime}: {shop.leadTimeDays} {m.days}</p>
+          <div className="mt-2 flex gap-4 text-xs font-bold">
+            <Link href={`/${locale}/marketplace`} className="text-gold-700">{m.changeShop}</Link>
+            <button type="button" className="text-muted" onClick={() => setShop(null)}>{m.clear}</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-muted">{m.noShopChosen}</p>
+          <Link href={`/${locale}/marketplace`} className="mt-1 inline-block text-xs font-bold text-gold-700">{m.chooseShop} →</Link>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -72,6 +101,7 @@ export default function Cart({ locale }: { locale: Locale }) {
         ))}
       </ul>
       <aside className="card h-fit space-y-5 p-6 lg:sticky lg:top-32">
+        <ShopBox locale={locale} />
         {error ? <p className="rounded-lg bg-danger/10 p-3 text-sm text-danger">{error}</p> : <Totals quote={quote} locale={locale} />}
         <Link href={`/${locale}/checkout`} className={`btn-gold w-full ${error ? "pointer-events-none opacity-50" : ""}`}>{t.checkout}</Link>
         <Link href={`/${locale}/thobes`} className="block text-center text-sm font-bold text-navy-900">{t.continueShopping}</Link>

@@ -5,7 +5,7 @@
     "singularName": "tailor-shop",
     "pluralName": "tailor-shops",
     "displayName": "Tailor Shop",
-    "description": "Directory of men's thobe tailors in Madinah. Draft = awaiting review; publish to list"
+    "description": "Marketplace tailor shops. Draft = awaiting review; publish to list"
   },
   "options": {
     "draftAndPublish": true
@@ -229,6 +229,74 @@
     "reviewCount": {
       "type": "integer",
       "default": 0,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "acceptsOnlineOrders": {
+      "type": "boolean",
+      "default": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "tailoringPrice": {
+      "type": "decimal",
+      "min": 0,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "leadTimeDays": {
+      "type": "integer",
+      "min": 1,
+      "max": 90,
+      "default": 7,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "establishedYear": {
+      "type": "integer",
+      "min": 1900,
+      "max": 2100,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "completedOrders": {
+      "type": "integer",
+      "default": 0,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "commissionRate": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100,
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "payoutIban": {
+      "type": "string",
+      "private": true,
       "pluginOptions": {
         "i18n": {
           "localized": false

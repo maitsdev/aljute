@@ -1,14 +1,16 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/client-api";
 import { getDict, type Locale } from "@/lib/i18n";
 import { formatPrice, formatDate } from "@/lib/format";
 import { useSession, type SessionUser } from "../useSession";
 import { Guard, AccountHeader, StatusBadge } from "./Shell";
+import OrderTracking, { type MarketOrder } from "../marketplace/OrderTracking";
+import { stageLabel } from "@/lib/marketplace";
 
-type Order = { orderNumber: string; createdAt: string; orderStatus: string; paymentStatus: string; total: number; items: { title: string; quantity: number }[]; paymentUrl?: string | null };
+type Order = MarketOrder & { orderNumber: string; createdAt: string; orderStatus: string; paymentStatus: string; total: number; items: { title: string; quantity: number }[]; paymentUrl?: string | null };
 type Profile = Record<string, string | number | boolean | null> & { documentId: string; label: string; isDefault: boolean };
 type Appt = { documentId: string; appointmentType: string; appointmentStatus: string; preferredDate: string; tailorShop?: { name: string } | null; service?: { title: string } | null };
 
@@ -47,6 +49,14 @@ export default function Account({ locale }: { locale: Locale }) {
 function Orders({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  // The list view has no review flag; the detail endpoint does.
+  const expand = async (n: string) => {
+    if (open === n) { setOpen(null); return; }
+    setOpen(n);
+    const r = await api<{ data: Order }>(`orders/me/${n}`).catch(() => null);
+    if (r) setOrders((list) => list?.map((o) => (o.orderNumber === n ? r.data : o)) || null);
+  };
   useEffect(() => { api<{ data: Order[] }>("orders/me?pageSize=50").then((r) => setOrders(r.data)).catch(() => setOrders([])); }, []);
   if (!orders) return <div className="h-40 animate-pulse rounded-xl bg-sand" />;
   if (!orders.length) return <p className="py-12 text-center text-muted">{t.noResults} — <Link href={`/${locale}/design-your-thobe`} className="font-bold text-gold-700">{t.designThobe}</Link></p>;
@@ -56,14 +66,21 @@ function Orders({ locale }: { locale: Locale }) {
         <thead className="bg-sand text-start text-navy-900"><tr>{[t.orderNumber, t.date, t.status, t.payment, t.total, ""].map((h, i) => <th key={i} className="px-4 py-3 text-start">{h}</th>)}</tr></thead>
         <tbody className="divide-y divide-line">
           {orders.map((o) => (
-            <tr key={o.orderNumber}>
-              <td className="px-4 py-3 font-bold" dir="ltr">{o.orderNumber}</td>
+            <Fragment key={o.orderNumber}>
+            <tr className={o.tailorShop ? "cursor-pointer hover:bg-sand/50" : ""} onClick={() => o.tailorShop && expand(o.orderNumber)} aria-expanded={o.tailorShop ? open === o.orderNumber : undefined}>
+              <td className="px-4 py-3 font-bold" dir="ltr">{o.tailorShop && <span className="me-1 text-gold-600">{open === o.orderNumber ? "▾" : "▸"}</span>}{o.orderNumber}</td>
               <td className="px-4 py-3">{formatDate(o.createdAt, locale)}</td>
-              <td className="px-4 py-3"><StatusBadge status={o.orderStatus} locale={locale} /></td>
+              <td className="px-4 py-3">{o.productionStage ? <span className="inline-block rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-bold text-gold-700">{stageLabel(o.productionStage, locale)}</span> : <StatusBadge status={o.orderStatus} locale={locale} />}</td>
               <td className="px-4 py-3"><StatusBadge status={o.paymentStatus} locale={locale} /></td>
               <td className="px-4 py-3 font-bold">{formatPrice(o.total, locale)}</td>
-              <td className="px-4 py-3">{o.paymentUrl && o.paymentStatus !== "paid" ? <a href={o.paymentUrl} className="text-xs font-bold text-gold-700">{t.payment} →</a> : null}</td>
+              <td className="px-4 py-3">{o.paymentUrl && o.paymentStatus !== "paid" ? <a href={o.paymentUrl} className="text-xs font-bold text-gold-700" onClick={(e) => e.stopPropagation()}>{t.payment} →</a> : null}</td>
             </tr>
+            {open === o.orderNumber && (
+              <tr><td colSpan={6} className="bg-ivory px-4 py-6 sm:px-8">
+                <OrderTracking locale={locale} order={o} onChange={(u) => setOrders((list) => list?.map((x) => (x.orderNumber === o.orderNumber ? { ...x, ...u } : x)) || null)} />
+              </td></tr>
+            )}
+            </Fragment>
           ))}
         </tbody>
       </table>

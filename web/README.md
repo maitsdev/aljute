@@ -32,13 +32,14 @@ Font: Tajawal (self-hosted via `@fontsource`, no Google Fonts call). The same to
 | `/design-your-thobe?fabric=&style=` | stepper: Overview → Collar → Chest → Chest pocket → Sleeve → Sederi → Notes, live SVG preview + price |
 | `/category/[slug]`, `/brands`, `/brands/[slug]`, `/search` | |
 | `/services`, `/services/[slug]` | consultation / measurement booking |
+| `/marketplace` | tailor marketplace: filters (city, specialty, max price, verified), sort, compare up to 3 shops, guarantees, "list your shop" |
 | `/tailors-in-madinah`, `/tailors-in-madinah/[slug]` | directory with LocalBusiness schema, hours, WhatsApp, directions, booking |
 | `/blog`, `/blog/[slug]`, `/faq`, `/contact`, `/[slug]` | CMS pages (about, terms, privacy, shipping, partners) |
 | `/cart`, `/checkout`, `/checkout/success|cancelled` | server-priced quote, measurements, delivery/pickup, Moyasar or COD |
 | `/login`, `/register?type=customer|supplier|tailor` | |
-| `/account` | orders, measurement profiles, appointments, profile |
+| `/account` | orders (marketplace orders expand to a production timeline: confirm receipt, request an alteration, review the shop), measurement profiles, appointments, profile |
 | `/supplier` | sales KPIs, fabrics (create/edit, images, stock & availability), brand profile |
-| `/tailor` | bookings (confirm/complete), shop listing editor with opening hours & map |
+| `/tailor` | order board (stages, measurements, earnings), payouts summary, bookings, shop listing editor (price, lead time, IBAN, hours, map) |
 
 ## SEO
 - `generateMetadata` on every page: title, description, canonical, `hreflang` for ar-SA, en and x-default, Open Graph, Twitter, robots
@@ -58,6 +59,10 @@ cp .env.example .env.local      # CMS on :1337
 npm install
 npm run dev                     # http://localhost:3000
 ```
+
+## Docker
+`docker build -t aljute-web --build-arg NEXT_PUBLIC_SITE_URL=… --build-arg NEXT_PUBLIC_CMS_URL=… --build-arg NEXT_PUBLIC_MEDIA_URL=… .`
+Runtime env: `CMS_URL`, `REVALIDATE_SECRET`. Health check: `/api/health`. See [../cms/docs/DEPLOY-CLOUD.md](../cms/docs/DEPLOY-CLOUD.md).
 
 ## Deploy (Hostinger)
 See [../cms/docs/DEPLOY-HOSTINGER.md](../cms/docs/DEPLOY-HOSTINGER.md#storefront-nextjs). In short:

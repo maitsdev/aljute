@@ -16,8 +16,13 @@ export type CartLine = {
   display: { title: string; details?: string[]; image?: string | null; colorHex?: string | null; unitPrice: number; href?: string; designer?: Record<string, string> };
 };
 
+/** Marketplace shop that will make the order (one shop per order). */
+export type CartShop = { documentId: string; name: string; slug: string; tailoringPrice: number; leadTimeDays: number };
+
 type Ctx = {
   lines: CartLine[];
+  shop: CartShop | null;
+  setShop: (shop: CartShop | null) => void;
   count: number;
   ready: boolean;
   add: (line: Omit<CartLine, "key">) => void;
@@ -28,18 +33,22 @@ type Ctx = {
 
 const CartContext = createContext<Ctx | null>(null);
 const STORAGE_KEY = "nj_cart_v1";
+const SHOP_KEY = "nj_cart_shop_v1";
 
 const keyOf = (l: Omit<CartLine, "key">) => JSON.stringify([l.type, l.product, l.fabric, l.size, l.meters, l.options, l.notes]);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
+  const [shop, setShop] = useState<CartShop | null>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage once on mount
       if (raw) setLines(JSON.parse(raw));
+      const rawShop = localStorage.getItem(SHOP_KEY);
+      if (rawShop) setShop(JSON.parse(rawShop));
     } catch { /* ignore corrupt storage */ }
     setReady(true);
   }, []);
@@ -47,6 +56,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   }, [lines, ready]);
+  useEffect(() => {
+    if (!ready) return;
+    if (shop) localStorage.setItem(SHOP_KEY, JSON.stringify(shop));
+    else localStorage.removeItem(SHOP_KEY);
+  }, [shop, ready]);
 
   const add = useCallback((line: Omit<CartLine, "key">) => {
     const key = keyOf(line);
@@ -58,9 +72,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
   const setQty = useCallback((key: string, qty: number) => setLines((p) => p.map((l) => (l.key === key ? { ...l, quantity: Math.max(1, Math.min(20, qty)) } : l))), []);
   const remove = useCallback((key: string) => setLines((p) => p.filter((l) => l.key !== key)), []);
-  const clear = useCallback(() => setLines([]), []);
+  const clear = useCallback(() => { setLines([]); setShop(null); }, []);
 
-  const value = useMemo(() => ({ lines, ready, count: lines.reduce((n, l) => n + l.quantity, 0), add, setQty, remove, clear }), [lines, ready, add, setQty, remove, clear]);
+  const value = useMemo(() => ({ lines, shop, setShop, ready, count: lines.reduce((n, l) => n + l.quantity, 0), add, setQty, remove, clear }), [lines, shop, ready, add, setQty, remove, clear]);
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

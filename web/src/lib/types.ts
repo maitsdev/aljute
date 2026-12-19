@@ -36,6 +36,7 @@ export type TailorShop = Doc & {
   geo?: { latitude?: number | null; longitude?: number | null; googleMapsUrl?: string | null } | null; phone?: string | null; whatsapp?: string | null;
   email?: string | null; website?: string | null; openingHours?: OpeningHours[]; specialties?: { title: string; text?: string | null }[];
   priceRange?: string | null; isVerified?: boolean; isFeatured?: boolean; rating?: number | null; reviewCount?: number | null; seo?: Seo | null;
+  acceptsOnlineOrders?: boolean | null; tailoringPrice?: number | null; leadTimeDays?: number | null; establishedYear?: number | null; completedOrders?: number | null;
 };
 export type Article = Doc & { title: string; slug: string; excerpt?: string | null; coverImage?: Media | null; content?: Block[] | null; authorName?: string | null; readingTimeMinutes?: number | null; category?: { name: string; slug: string } | null; seo?: Seo | null };
 export type Page = Doc & { title: string; slug: string; template: string; excerpt?: string | null; coverImage?: Media | null; sections?: Section[]; seo?: Seo | null };

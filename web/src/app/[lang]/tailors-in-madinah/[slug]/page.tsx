@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { bySlug, POP } from "@/lib/cms";
+import Link from "next/link";
+import { bySlugOrDefault as bySlug, cms, POP } from "@/lib/cms";
+import { formatPrice, formatDate } from "@/lib/format";
+import { mk, type Review } from "@/lib/marketplace";
+import Stars from "@/components/marketplace/Stars";
 import { getDict } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import { localeFrom } from "@/lib/page";
@@ -33,6 +37,9 @@ export default async function TailorPage({ params }: PageProps<"/[lang]/tailors-
   const t = getDict(locale);
   const s = await get(slug, locale);
   if (!s) notFound();
+  const m = mk(locale);
+  const reviews = (await cms<Review[]>(`/marketplace/shops/${encodeURIComponent(s.slug)}/reviews`, { locale, pageSize: 20 })) || [];
+  const orderable = s.acceptsOnlineOrders !== false;
   const hours = s.openingHours || [];
   const ld = {
     "@context": "https://schema.org", "@type": "LocalBusiness", additionalType: "https://schema.org/ClothingStore", "@id": `${SITE_URL}${paths.tailor(locale, s.slug)}`,
@@ -57,8 +64,39 @@ export default async function TailorPage({ params }: PageProps<"/[lang]/tailors-
           <Blocks blocks={s.description} />
           {s.specialties?.length ? <div className="flex flex-wrap gap-2">{s.specialties.map((x) => <span key={x.title} className="chip">{x.title}</span>)}</div> : null}
           {s.gallery?.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{s.gallery.map((g) => <div key={g.id} className="relative aspect-square overflow-hidden rounded-xl"><CmsImage media={g} sizes="33vw" className="object-cover" /></div>)}</div> : null}
+          <section aria-labelledby="reviews">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="reviews" className="text-xl font-extrabold text-navy-900">{m.reviews}</h2>
+              {s.rating ? <span className="flex items-center gap-2 text-sm"><Stars value={Number(s.rating)} /> <b>{Number(s.rating).toFixed(1)}</b> <span className="text-muted">({s.reviewCount})</span></span> : null}
+            </div>
+            {reviews.length ? (
+              <ul className="mt-4 space-y-4">
+                {reviews.map((r) => (
+                  <li key={r.documentId} className="card p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span className="flex items-center gap-2"><Stars value={r.rating} /><b className="text-navy-900">{r.authorName || "—"}</b></span>
+                      <span className="text-xs text-muted">{formatDate(r.createdAt, locale)}</span>
+                    </div>
+                    {r.fitRating ? <p className="mt-1 text-xs text-muted">{m.fitRating}: {r.fitRating}/5</p> : null}
+                    {r.comment && <p className="mt-3 text-sm leading-relaxed">{r.comment}</p>}
+                    {r.shopReply && <p className="mt-3 border-s-2 border-gold-500 ps-3 text-sm text-muted"><b className="text-navy-900">{s.name}:</b> {r.shopReply}</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-4 text-sm text-muted">{m.noReviews}</p>}
+          </section>
         </div>
         <aside className="space-y-6">
+          <div className="card space-y-4 p-6">
+            <dl className="grid grid-cols-2 gap-4 text-sm">
+              <div><dt className="text-xs text-muted">{m.from}</dt><dd className="text-xl font-extrabold text-gold-700">{s.tailoringPrice !== null && s.tailoringPrice !== undefined ? formatPrice(Number(s.tailoringPrice), locale) : "—"}</dd></div>
+              <div><dt className="text-xs text-muted">{m.leadTime}</dt><dd className="text-xl font-extrabold text-navy-900">{s.leadTimeDays ?? 7} <span className="text-sm font-bold">{m.days}</span></dd></div>
+              {s.establishedYear ? <div><dt className="text-xs text-muted">{m.est}</dt><dd className="font-bold">{s.establishedYear}</dd></div> : null}
+              <div><dt className="text-xs text-muted">{m.completed}</dt><dd className="font-bold">{s.completedOrders || 0}</dd></div>
+            </dl>
+            {s.isVerified && <p className="chip border-success/40 text-success">✓ {m.verified}</p>}
+            {orderable && <Link href={`/${locale}/design-your-thobe?shop=${encodeURIComponent(s.slug)}`} className="btn-gold w-full">{m.orderHere}</Link>}
+          </div>
           <div className="card space-y-3 p-6 text-sm">
             {(s.address?.line1 || s.address?.district) && <p className="flex gap-2"><IconPin className="size-5 shrink-0 text-gold-600" />{[s.address?.line1, s.address?.district, s.address?.city].filter(Boolean).join("، ")}</p>}
             {s.phone && <p className="flex gap-2"><IconPhone className="size-5 text-gold-600" /><a dir="ltr" href={`tel:${s.phone}`}>{s.phone}</a></p>}

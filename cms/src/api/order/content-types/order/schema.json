@@ -32,6 +32,72 @@
     "customerPhone": {
       "type": "string"
     },
+    "tailorShop": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::tailor-shop.tailor-shop"
+    },
+    "productionStage": {
+      "type": "enumeration",
+      "enum": [
+        "awaiting_payment",
+        "awaiting_shop",
+        "accepted",
+        "cutting",
+        "sewing",
+        "finishing",
+        "quality_check",
+        "ready",
+        "out_for_delivery",
+        "delivered",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "stageHistory": {
+      "type": "json"
+    },
+    "escrowStatus": {
+      "type": "enumeration",
+      "enum": [
+        "none",
+        "held",
+        "released",
+        "refunded",
+        "disputed"
+      ],
+      "default": "none"
+    },
+    "platformFee": {
+      "type": "decimal",
+      "default": 0
+    },
+    "shopPayout": {
+      "type": "decimal",
+      "default": 0
+    },
+    "deliveredAt": {
+      "type": "datetime"
+    },
+    "customerConfirmedAt": {
+      "type": "datetime"
+    },
+    "escrowReleasedAt": {
+      "type": "datetime"
+    },
+    "amendmentStatus": {
+      "type": "enumeration",
+      "enum": [
+        "none",
+        "requested",
+        "in_progress",
+        "resolved"
+      ],
+      "default": "none"
+    },
+    "amendmentNotes": {
+      "type": "text"
+    },
     "orderStatus": {
       "type": "enumeration",
       "enum": [
